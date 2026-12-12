@@ -1,0 +1,11 @@
+{
+  "name": "Ember · all sans",
+  "description": "Warm orange accent and a single clean sans-serif (Inter) for headlines and body.",
+  "bg": "#0e0b09",
+  "accent": "#f2631f",
+  "accent2": "#f5c26b",
+  "text": "#f4ede4",
+  "muted": "#9a8f84",
+  "fontDisplay": "HR Body",
+  "fontBody": "HR Body"
+}

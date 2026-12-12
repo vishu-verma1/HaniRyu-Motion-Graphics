@@ -1,0 +1,19 @@
+{
+  "template": "power-comparison",
+  "kicker": "Sample · Fictional Matchup",
+  "title": "Ren vs Maru — kaun aage?",
+  "disclaimer": "Fictional characters. Values are illustrative only — not anime canon.",
+  "contenders": [
+    { "name": "Ren Hoshino", "sub": "Blade Style", "image": "assets/placeholders/portrait.svg", "color": "white" },
+    { "name": "Maru", "sub": "The Hollow King", "image": "assets/placeholders/portrait-c.svg", "color": "red" }
+  ],
+  "categories": [
+    { "label": "Speed", "values": [80, 55] },
+    { "label": "Durability", "values": [45, 85] },
+    { "label": "Range", "values": [null, 70] },
+    { "label": "Technique", "values": [90, 60] },
+    { "label": "Stamina", "values": [50, 75] }
+  ],
+  "verdict": "Speed vs Durability — yahi is match ka asli sawaal hai.",
+  "duration": 11
+}

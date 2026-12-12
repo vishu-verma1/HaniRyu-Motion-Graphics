@@ -1,0 +1,213 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>HaniRyu · Motion Library</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../01_Brand_Identity/Fonts/fonts.css"><link rel="stylesheet" href="../01_Brand_Identity/Colors/palette.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:"HR Body",sans-serif;font-size:14px;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+#app{display:grid;grid-template-columns:290px minmax(0,1fr) 390px;grid-template-rows:100%;height:100%}
+aside{min-height:0;height:100%;background:var(--bg-2);border-right:1px solid var(--line);overflow:auto;padding:18px 0}
+aside.right{border-right:0;border-left:1px solid var(--line);padding:0}
+.brand{padding:0 20px 14px;display:flex;align-items:center;gap:12px}
+.brand b{font-family:"HR Display";font-weight:800;letter-spacing:.14em;font-size:19px}.brand b i{color:var(--red);font-style:normal}
+.brand small{display:block;font-size:9.5px;letter-spacing:.28em;color:var(--muted);text-transform:uppercase;margin-top:4px}
+.grp{padding:16px 20px 6px;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.item{display:flex;gap:12px;padding:9px 20px;cursor:pointer;border-left:3px solid transparent;color:#cfc9be}
+.item:hover{background:var(--panel)}.item.on{background:var(--panel-2);border-left-color:var(--red);color:var(--text)}
+.item span.n{color:var(--dim);width:20px;font-variant-numeric:tabular-nums}
+main{display:flex;flex-direction:column;min-width:0;min-height:0;height:100%;overflow:hidden}
+.top{padding:14px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:18px}
+.top h1{font-family:"HR Display";font-size:24px;font-weight:800}.top p{color:var(--muted);flex:1;line-height:1.4}
+.tabs{display:flex;gap:6px}.tab{padding:7px 14px;border:1px solid var(--line-strong);background:none;cursor:pointer}.tab.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+#stagewrap{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;padding:22px;background:#050506}
+#frame{position:relative;width:100%;aspect-ratio:16/9;max-height:100%;max-width:calc((100vh - 230px)*16/9);overflow:hidden;border:1px solid var(--line-strong);background:var(--bg)}
+#frame.checker{background:conic-gradient(#2a2a2e 25%,#18181b 0 50%,#2a2a2e 0 75%,#18181b 0) 0 0/28px 28px}
+#frame.portrait{width:auto;height:100%;aspect-ratio:9/16;max-width:100%}
+#frame iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0;background:transparent}
+#guides{position:absolute;inset:0;pointer-events:none;display:none}
+#guides i{position:absolute;border:1px dashed rgba(184,155,94,.7)}
+.bar{padding:12px 22px;border-top:1px solid var(--line);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.btn{background:var(--panel-2);border:1px solid var(--line-strong);padding:7px 14px;cursor:pointer}.btn:hover{border-color:var(--text)}.btn.red{background:var(--red);border-color:var(--red)}
+#scrub{flex:1;min-width:200px;accent-color:#c8232c}
+.tm{font-variant-numeric:tabular-nums;color:var(--muted);min-width:96px}
+label.chk{display:flex;gap:6px;align-items:center;color:var(--muted);cursor:pointer}
+.cmd{margin:0 22px 14px;padding:10px 14px;background:var(--panel);border:1px solid var(--line);color:var(--muted);font-family:"HR Body";font-size:12.5px;word-break:break-all}
+.cmd b{color:var(--gold);font-weight:600}
+#grid{display:none;flex:1;min-height:0;overflow-y:auto;padding:22px;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:20px;align-content:start}
+.card{background:var(--panel);border:1px solid var(--line);cursor:pointer}.card:hover{border-color:var(--red)}
+.card .th{position:relative;aspect-ratio:16/9;overflow:hidden;background:var(--bg)}.card iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0;pointer-events:none}
+.card .mt{padding:12px 14px}.card .mt b{display:block;font-family:"HR Display";font-size:17px}.card .mt span{color:var(--muted);font-size:12.5px;line-height:1.4;display:block;margin-top:4px}
+.panelhead{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;position:sticky;top:0;background:var(--bg-2);z-index:2}
+.panelhead select{flex:1;background:var(--panel-2);border:1px solid var(--line-strong);padding:7px}
+#form{padding:6px 18px 40px}
+.f{margin:14px 0}.f>label{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.f input[type=text],.f input[type=number],.f textarea,.f select{width:100%;background:var(--panel);border:1px solid var(--line-strong);padding:8px 10px;outline:none}
+.f textarea{min-height:64px;resize:vertical}.f input:focus,.f textarea:focus,.f select:focus{border-color:var(--gold)}
+.li{border:1px solid var(--line);background:var(--panel);margin:8px 0;padding:10px 12px}
+.li .hd{display:flex;justify-content:space-between;align-items:center;color:var(--gold);font-size:11px;letter-spacing:.2em;text-transform:uppercase;cursor:pointer}
+.li .hd span.ac button{background:none;border:0;color:var(--muted);cursor:pointer;padding:2px 6px}.li .hd span.ac button:hover{color:var(--text)}
+.li.closed .bd{display:none}
+.imgf{display:flex;gap:8px;align-items:center}.imgf img{width:44px;height:44px;object-fit:cover;background:var(--panel-2);border:1px solid var(--line-strong)}
+.imgf input[type=text]{flex:1}.sm{padding:5px 9px;font-size:12px}
+#json{width:100%;height:calc(100vh - 150px);background:var(--panel);border:1px solid var(--line-strong);padding:10px;font-family:monospace;font-size:12px;resize:none}
+.hint{color:var(--dim);font-size:12px;margin-top:4px;line-height:1.4}
+.bar select{background:var(--panel-2);border:1px solid var(--line-strong);padding:6px 8px}
+#asphint{color:var(--gold);font-size:12px}
+.theme{border:1px solid var(--line-strong);background:var(--panel);margin:14px 0;padding:0}
+.theme>.hd{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;cursor:pointer;color:var(--gold);font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+.theme>.hd i{font-style:normal;color:var(--muted);letter-spacing:.05em;text-transform:none;font-size:11px}
+.theme.closed>.bd{display:none}
+.theme>.bd{padding:2px 12px 14px;border-top:1px solid var(--line)}
+.theme .row{display:flex;align-items:center;gap:10px;margin:9px 0}
+.theme .row>span{flex:1;color:var(--text);font-size:12.5px}
+.theme input[type=color]{width:44px;height:28px;padding:0;border:1px solid var(--line-strong);background:none;cursor:pointer}
+.theme .row .sm{visibility:hidden}.theme .row.set .sm{visibility:visible}
+.theme .row.set>span::after{content:' •';color:var(--red)}
+.theme select,.theme input[type=text]{width:100%;background:var(--panel-2);border:1px solid var(--line-strong);padding:7px 9px;outline:none}
+.theme .fnt{margin:12px 0 4px}.theme .fnt>label{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.theme .fnt .imgf{margin-top:6px}
+</style></head><body>
+<div id="app">
+<aside id="side"></aside>
+<main>
+  <div class="top"><div><h1 id="tname">…</h1></div><p id="tdesc"></p><div class="tabs"><button class="tab on" data-v="single">Preview</button><button class="tab" data-v="grid">All templates</button></div></div>
+  <div id="stagewrap"><div id="frame"><iframe id="pv" title="preview"></iframe><div id="guides"><i style="inset:5% 5%"></i><i style="inset:10% 10%"></i></div></div></div>
+  <div id="grid"></div>
+  <div class="bar" id="bar">
+    <button class="btn red" id="play">Pause</button><button class="btn" id="restart">⟲ Restart</button>
+    <input type="range" id="scrub" min="0" max="1000" value="0"><span class="tm" id="tm">0.0 / 0.0 s</span>
+    <label class="chk"><input type="checkbox" id="loop" checked> Loop</label>
+    <label class="chk"><input type="checkbox" id="tr"> Transparent</label>
+    <label class="chk"><input type="checkbox" id="gd"> Safe areas</label>
+    <label class="chk" title="Plays the template's sound cues while previewing (the exported video gets the same sounds)"><input type="checkbox" id="snd"> Sound</label>
+    <label class="chk">Format <select id="aspect"><option value="16:9">16:9 landscape</option><option value="9:16">9:16 vertical</option></select></label><span id="asphint"></span>
+  </div>
+  <div class="cmd" id="cmd"></div>
+</main>
+<aside class="right">
+  <div class="panelhead"><select id="preset"></select><button class="btn sm" id="reset">Reset</button><button class="btn sm" id="tabjson">JSON</button></div>
+  <div id="form"></div><div id="jsonwrap" style="display:none;padding:14px 18px"><textarea id="json" spellcheck="false"></textarea><div style="display:flex;gap:8px;margin-top:8px"><button class="btn sm" id="applyjson">Apply</button><button class="btn sm" id="dl">Download config.json</button><button class="btn sm" id="cp">Copy</button></div></div>
+</aside>
+</div>
+<script src="../manifest.js"></script><script src="data.js"></script>
+<script>
+const $=s=>document.querySelector(s), M=window.HR_MANIFEST, SM=window.HR_SAMPLES||{};
+const pv=$('#pv'); let cur=null, meta=null, cfg={}, playing=true, dur=8, tnow=0, timer=null, dirty=false;
+const clone=o=>JSON.parse(JSON.stringify(o));
+const TH=window.HR_THEMES||{};
+let cues=[],lastT=0;const SND=window.HR_SOUNDS||{};
+function playCues(a,b){for(const c of cues){if(c.at>a&&c.at<=b){const def=SND[c.kind];if(!def)continue;const au=new Audio('../13_Sound_Effects/'+def.file);au.volume=Math.min(1,(def.gain??1)*(c.gain??1));au.play().catch(()=>{});}}}
+const G={theme:{},aspect:'16:9'}; // look & format apply to every template, so they survive switching templates
+function applyGlobals(){if(Object.keys(G.theme).length)cfg.theme=clone(G.theme);else delete cfg.theme;if(G.aspect==='9:16')cfg.aspect='9:16';else delete cfg.aspect;}
+function readGlobals(){G.theme=(cfg.theme&&typeof cfg.theme==='object')?clone(cfg.theme):{};G.aspect=cfg.aspect==='9:16'?'9:16':'16:9';$('#aspect').value=G.aspect;}
+const tplUrl=(m,q)=>`../${m.folder}/${m.id}/index.html?embed=1&${q||'autoplay=0'}`;
+function scaleFrames(){document.querySelectorAll('#frame iframe,.card iframe').forEach(f=>{const w=+f.dataset.w||1920;f.style.transform=`scale(${f.parentElement.clientWidth/w})`;});}
+function setGeo(w,h){pv.dataset.w=w;pv.dataset.h=h;pv.style.width=w+'px';pv.style.height=h+'px';$('#frame').classList.toggle('portrait',h>w);scaleFrames();requestAnimationFrame(()=>{scaleFrames();requestAnimationFrame(scaleFrames);});}
+addEventListener('resize',scaleFrames);
+// sidebar
+const cats=[...new Set(M.map(m=>m.category))];
+$('#side').innerHTML=`<div class="brand"><svg width="38" height="38" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="20" stroke="#efe9df" stroke-width="2.6"/><path d="M15 30 24 14 33 30" stroke="#efe9df" stroke-width="2.6"/><circle cx="36" cy="11" r="5.2" fill="#c8232c"/></svg><div><b>HANI<i>RYU</i></b><small>Motion library</small></div></div>`+cats.map(c=>`<div class="grp">${c}</div>`+M.filter(m=>m.category===c).map(m=>`<div class="item" data-id="${m.id}"><span class="n">${String(m.n).padStart(2,'0')}</span>${m.name}</div>`).join('')).join('');
+document.querySelectorAll('.item').forEach(e=>e.onclick=()=>{setView('single');load(e.dataset.id);});
+// grid
+$('#grid').innerHTML=M.map(m=>`<div class="card" data-id="${m.id}"><div class="th"><iframe data-src="${tplUrl(m)}"></iframe></div><div class="mt"><b>${String(m.n).padStart(2,'0')} · ${m.name}</b><span>${m.use}</span></div></div>`).join('');
+document.querySelectorAll('.card').forEach(c=>{const f=c.querySelector('iframe');c.onclick=()=>{setView('single');load(c.dataset.id);};
+ c.onmouseenter=()=>f.contentWindow.postMessage({type:'hr:play',from:0,loop:true},'*');c.onmouseleave=()=>{f.contentWindow.postMessage({type:'hr:seek',t:f.dataset.poster||2},'*');};});
+addEventListener('message',e=>{const d=e.data||{};
+ document.querySelectorAll('.card iframe').forEach(f=>{if(e.source===f.contentWindow&&d.type==='hr:ready'){f.dataset.poster=d.meta.duration*0.62;f.contentWindow.postMessage({type:'hr:seek',t:d.meta.duration*0.62},'*');}});
+ if(e.source!==pv.contentWindow)return;
+ if(d.type==='hr:ready'){meta=d.meta;dur=meta.duration;buildPresets();cfg=clone(meta.defaults);applyGlobals();renderForm();updateAspHint();updateCmd();send();if(playing)post({type:'hr:play',from:0,loop:$('#loop').checked});}
+ if(d.type==='hr:built'){dur=d.duration;cues=d.cues||[];lastT=0;setGeo(d.w||1920,d.h||1080);}
+ if(d.type==='hr:time'){if(d.t<lastT-0.05)lastT=0;if(d.playing&&$('#snd').checked)playCues(lastT,d.t);lastT=d.t;tnow=d.t;dur=d.dur||dur;$('#scrub').value=Math.round(tnow/dur*1000);$('#tm').textContent=`${tnow.toFixed(1)} / ${dur.toFixed(1)} s`;playing=d.playing;$('#play').textContent=playing?'Pause':'Play';}
+});
+function post(m){pv.contentWindow.postMessage(m,'*');}
+function load(id){cur=M.find(m=>m.id===id);document.querySelectorAll('.item').forEach(i=>i.classList.toggle('on',i.dataset.id===id));
+ $('#tname').textContent=`${String(cur.n).padStart(2,'0')} · ${cur.name}`;$('#tdesc').textContent=cur.use;playing=true;pv.src=tplUrl(cur,'autoplay=0');history.replaceState(null,'','#'+id);scaleFrames();}
+function send(){clearTimeout(timer);timer=setTimeout(()=>{post({type:'hr:config',cfg});$('#json').value=JSON.stringify(cfg,null,2);updateCmd();},120);}
+function updateCmd(){if(!cur)return;$('#cmd').innerHTML=`Export: <b>node tools/render.mjs ${cur.id} --config my-${cur.id}.json</b> &nbsp;·&nbsp; alpha: <b>--transparent --format webm</b> (or <b>prores</b>) &nbsp;·&nbsp; stills: <b>--still 5</b> &nbsp;·&nbsp; faster: <b>--jobs 4 --fast</b> &nbsp;·&nbsp; theme/format are saved in the config (or <b>--theme name</b>, <b>--aspect 9:16</b>)`;}
+function updateAspHint(){$('#asphint').textContent=(G.aspect==='9:16'&&meta&&meta.portrait!=='native')?'No native 9:16 layout for this template yet — the 16:9 layout is fitted to the width.':'';}
+$('#aspect').onchange=e=>{G.aspect=e.target.value;applyGlobals();updateAspHint();send();};
+// presets
+function buildPresets(){const s=Object.entries(SM).filter(([k,v])=>v.template===cur.id);$('#preset').innerHTML='<option value="">Default placeholders</option>'+s.map(([k])=>`<option value="${k}">Sample: ${k.replace('sample-','')}</option>`).join('');}
+$('#preset').onchange=e=>{cfg=clone(meta.defaults);if(e.target.value){const s=clone(SM[e.target.value]);delete s.template;cfg=merge(cfg,s);}applyGlobals();renderForm();send();};
+$('#reset').onclick=()=>{$('#preset').value='';cfg=clone(meta.defaults);applyGlobals();renderForm();send();};
+function merge(a,b){if(Array.isArray(b)||b===null||typeof b!=='object')return b;const o={...a};for(const k in b)o[k]=merge(o[k],b[k]);return o;}
+// form builder
+function renderForm(){const f=$('#form');f.innerHTML='';f.append(themeBox());meta.fields.forEach(fd=>f.append(field(fd,cfg,fd.key)));}
+// ---- look & feel: colours + fonts, applied to every template. Anything left unset stays the HaniRyu default.
+let themeOpen=false;
+function themeBox(){
+ const T=meta.theme,box=document.createElement('div');box.className='theme'+(themeOpen?'':' closed');
+ const nSet=()=>Object.keys(G.theme).length;
+ const commit=()=>{applyGlobals();send();box.querySelector('.hd i').textContent=nSet()?nSet()+' changed':'default';};
+ box.innerHTML=`<div class="hd"><span>Look &amp; feel — theme</span><i>${nSet()?nSet()+' changed':'default'}</i></div><div class="bd"></div>`;
+ box.querySelector('.hd').onclick=()=>{themeOpen=!themeOpen;box.classList.toggle('closed',!themeOpen);};
+ const bd=box.querySelector('.bd');
+ const pre=document.createElement('div');pre.className='f';pre.style.margin='12px 0 4px';pre.innerHTML='<label>Preset</label>';
+ const ps=document.createElement('select');ps.innerHTML='<option value="">Custom / current</option>'+Object.entries(TH).map(([k,v])=>`<option value="${k}">${v.name||k}</option>`).join('');
+ const match=Object.entries(TH).find(([k,v])=>{const a={...v};delete a.name;delete a.description;return JSON.stringify(a)===JSON.stringify(G.theme);});ps.value=match?match[0]:'';
+ ps.onchange=()=>{if(!ps.value)return;const v=clone(TH[ps.value]);delete v.name;delete v.description;G.theme=v;applyGlobals();themeOpen=true;renderForm();send();};
+ pre.append(ps);bd.append(pre);
+ T.colors.forEach(c=>{const r=document.createElement('div');r.className='row'+(G.theme[c.key]?' set':'');r.innerHTML=`<span>${c.label}</span>`;
+  const i=document.createElement('input');i.type='color';i.value=G.theme[c.key]||c.def;
+  const x=document.createElement('button');x.className='btn sm';x.textContent='↺ default';x.title='Back to '+c.def;
+  i.oninput=()=>{G.theme[c.key]=i.value;r.classList.add('set');ps.value='';commit();};
+  x.onclick=()=>{delete G.theme[c.key];i.value=c.def;r.classList.remove('set');ps.value='';commit();};
+  r.append(i,x);bd.append(r);});
+ T.fonts.forEach(f=>{const w=document.createElement('div');w.className='fnt';w.innerHTML=`<label>${f.label}</label>`;
+  const known=T.fontChoices.some(o=>o.value===(G.theme[f.key]||''));const s=document.createElement('select');
+  s.innerHTML=T.fontChoices.map(o=>`<option value="${o.value}">${o.label}</option>`).join('')+'<option value="__custom">Other installed font…</option>';
+  s.value=known?(G.theme[f.key]||''):'__custom';
+  const t=document.createElement('input');t.type='text';t.placeholder='Font family name, e.g. Montserrat';t.style.marginTop='6px';t.style.display=known?'none':'block';t.value=known?'':G.theme[f.key];
+  s.onchange=()=>{if(s.value==='__custom'){t.style.display='block';t.focus();return;}t.style.display='none';if(s.value)G.theme[f.key]=s.value;else delete G.theme[f.key];ps.value='';commit();};
+  t.oninput=()=>{if(t.value.trim())G.theme[f.key]=t.value.trim();else delete G.theme[f.key];ps.value='';commit();};
+  const r=document.createElement('div');r.className='imgf';const ft=document.createElement('input');ft.type='text';ft.placeholder='…or a font file path / upload (.ttf .otf .woff2)';
+  ft.value=(G.theme[f.fileKey]||'').startsWith('data:')?'(uploaded font)':(G.theme[f.fileKey]||'');
+  ft.oninput=()=>{if(ft.value.trim())G.theme[f.fileKey]=ft.value.trim();else delete G.theme[f.fileKey];ps.value='';commit();};
+  const up=document.createElement('input');up.type='file';up.accept='.ttf,.otf,.woff,.woff2,font/*';up.style.display='none';
+  up.onchange=()=>{const fr=new FileReader();fr.onload=()=>{G.theme[f.fileKey]=fr.result;ft.value='(uploaded font)';ps.value='';commit();};fr.readAsDataURL(up.files[0]);};
+  const b=document.createElement('button');b.className='btn sm';b.textContent='Upload';b.onclick=()=>up.click();
+  const x=document.createElement('button');x.className='btn sm';x.textContent='✕';x.onclick=()=>{delete G.theme[f.fileKey];ft.value='';commit();};
+  r.append(ft,b,x,up);w.append(s,t,r);bd.append(w);});
+ const rs=document.createElement('button');rs.className='btn sm';rs.style.marginTop='14px';rs.textContent='Reset whole theme to HaniRyu default';rs.onclick=()=>{G.theme={};applyGlobals();themeOpen=true;renderForm();send();};
+ const hn=document.createElement('div');hn.className='hint';hn.textContent='Theme applies to every template and is saved in the config JSON. Uploaded fonts are embedded in the JSON — for big fonts, copy the file into assets/ and type its path.';
+ bd.append(rs,hn);return box;}
+function imgSrc(v){if(!v)return'';return /^(data:|https?:|file:|blob:)/.test(v)?v:'../'+v;}
+function field(fd,obj,key,compact){const w=document.createElement('div');w.className='f';const lab=document.createElement('label');lab.textContent=fd.label;w.append(lab);const set=v=>{obj[key]=v;send();};let v=obj[key];
+ if(fd.type==='text'||fd.type==='number'){const i=document.createElement('input');i.type=fd.type;if(fd.type==='number'){i.step=fd.step||'any';}i.value=v??'';i.oninput=()=>set(fd.type==='number'?(i.value===''?null:+i.value):i.value);w.append(i);}
+ else if(fd.type==='textarea'){const t=document.createElement('textarea');t.value=v??'';t.oninput=()=>set(t.value);w.append(t);}
+ else if(fd.type==='bool'){lab.style.display='none';const l=document.createElement('label');l.className='chk';l.innerHTML=`<input type="checkbox" ${v?'checked':''}> ${fd.label}`;l.style.cssText='display:flex;gap:8px;color:var(--text);font-size:13px;margin:0';l.querySelector('input').onchange=e=>set(e.target.checked);w.append(l);}
+ else if(fd.type==='select'){const s=document.createElement('select');s.innerHTML=fd.options.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('');s.onchange=()=>set(s.value);w.append(s);}
+ else if(fd.type==='image'){const r=document.createElement('div');r.className='imgf';const im=document.createElement('img');im.src=imgSrc(v);const t=document.createElement('input');t.type='text';t.placeholder='path (relative to library root) or URL';t.value=(v&&v.startsWith('data:'))?'(uploaded image)':(v||'');
+  t.oninput=()=>{set(t.value);im.src=imgSrc(t.value);};const up=document.createElement('input');up.type='file';up.accept='image/*';up.style.display='none';
+  up.onchange=()=>{const fr=new FileReader();fr.onload=()=>{set(fr.result);im.src=fr.result;t.value='(uploaded image)';};fr.readAsDataURL(up.files[0]);};
+  const b=document.createElement('button');b.className='btn sm';b.textContent='Upload';b.onclick=()=>up.click();const x=document.createElement('button');x.className='btn sm';x.textContent='✕';x.onclick=()=>{set('');im.src='';t.value='';};r.append(im,t,b,x,up);w.append(r);}
+ else if(fd.type==='numlist'){const t=document.createElement('input');t.type='text';t.value=(v||[]).map(n=>n==null?'null':n).join(', ');t.oninput=()=>set(t.value.split(',').map(s=>s.trim()).map(s=>s===''||s==='null'?null:+s));w.append(t);const h=document.createElement('div');h.className='hint';h.textContent='0–100 per contender, “null” = unknown';w.append(h);}
+ else if(fd.type==='strlist'){obj[key]=obj[key]||[];const box=document.createElement('div');const draw=()=>{box.innerHTML='';obj[key].forEach((s,i)=>{const r=document.createElement('div');r.className='imgf';r.style.margin='6px 0';const t=document.createElement('input');t.type='text';t.value=s;t.oninput=()=>{obj[key][i]=t.value;send();};const x=document.createElement('button');x.className='btn sm';x.textContent='✕';x.onclick=()=>{obj[key].splice(i,1);draw();send();};r.append(t,x);box.append(r);});
+   if(obj[key].length<(fd.max||8)){const a=document.createElement('button');a.className='btn sm';a.textContent='+ Add';a.onclick=()=>{obj[key].push('');draw();};box.append(a);}};draw();w.append(box);}
+ else if(fd.type==='object'){obj[key]=obj[key]||{};const g=document.createElement('div');g.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:8px';fd.item.forEach(sf=>g.append(field(sf,obj[key],sf.key)));w.append(g);}
+ else if(fd.type==='list'){obj[key]=obj[key]||[];const box=document.createElement('div');const draw=()=>{box.innerHTML='';obj[key].forEach((it,i)=>{const li=document.createElement('div');li.className='li'+(obj[key].length>3?' closed':'');
+   const title=it.name||it.title||it.label||it.tag||it.canon||it.id||it.date||it.text||'';li.innerHTML=`<div class="hd"><span>${String(i+1).padStart(2,'0')} · ${String(title).slice(0,22)}</span><span class="ac"><button data-a="u">↑</button><button data-a="d">↓</button><button data-a="x">✕</button></span></div><div class="bd"></div>`;
+   li.querySelector('.hd').onclick=e=>{if(e.target.tagName==='BUTTON'){const a=e.target.dataset.a,arr=obj[key];if(a==='x')arr.splice(i,1);else if(a==='u'&&i>0)[arr[i-1],arr[i]]=[arr[i],arr[i-1]];else if(a==='d'&&i<arr.length-1)[arr[i+1],arr[i]]=[arr[i],arr[i+1]];draw();send();return;}li.classList.toggle('closed');};
+   fd.item.forEach(sf=>li.querySelector('.bd').append(field(sf,it,sf.key)));box.append(li);});
+   if(obj[key].length<(fd.max||8)){const a=document.createElement('button');a.className='btn sm';a.textContent='+ Add item';a.onclick=()=>{const n={};fd.item.forEach(sf=>n[sf.key]=sf.type==='bool'?false:'');obj[key].push(n);draw();send();};box.append(a);}};draw();w.append(box);}
+ return w;}
+// transport
+$('#play').onclick=()=>{if(playing)post({type:'hr:pause'});else post({type:'hr:play',from:tnow>=dur-0.05?0:tnow,loop:$('#loop').checked});};
+$('#restart').onclick=()=>post({type:'hr:play',from:0,loop:$('#loop').checked});
+$('#scrub').oninput=e=>post({type:'hr:seek',t:e.target.value/1000*dur});
+$('#loop').onchange=e=>post({type:'hr:loop',loop:e.target.checked});
+$('#tr').onchange=e=>{$('#frame').classList.toggle('checker',e.target.checked);post({type:'hr:transparent',on:e.target.checked});};
+$('#gd').onchange=e=>$('#guides').style.display=e.target.checked?'block':'none';
+// json
+let jsonMode=false;$('#tabjson').onclick=()=>{jsonMode=!jsonMode;$('#form').style.display=jsonMode?'none':'block';$('#jsonwrap').style.display=jsonMode?'block':'none';$('#tabjson').textContent=jsonMode?'Form':'JSON';$('#json').value=JSON.stringify(cfg,null,2);};
+$('#applyjson').onclick=()=>{try{cfg=JSON.parse($('#json').value);readGlobals();updateAspHint();renderForm();send();}catch(e){alert('Invalid JSON: '+e.message);}};
+$('#dl').onclick=()=>{const b=new Blob([JSON.stringify({template:cur.id,...cfg},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`my-${cur.id}.json`;a.click();};
+$('#cp').onclick=()=>navigator.clipboard.writeText(JSON.stringify({template:cur.id,...cfg},null,2));
+// views
+function setView(v){const g=v==='grid';$('#stagewrap').style.display=g?'none':'flex';$('#bar').style.display=g?'none':'flex';$('#cmd').style.display=g?'none':'block';$('#grid').style.display=g?'grid':'none';$('.right').style.visibility=g?'hidden':'visible';
+ document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===v));
+ if(g){document.querySelectorAll('.card iframe').forEach(f=>{if(!f.src)f.src=f.dataset.src;});scaleFrames();setTimeout(scaleFrames,300);}else setTimeout(scaleFrames,50);}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>setView(t.dataset.v));
+$('#tm').textContent='0.0 / 0.0 s';
+load((location.hash.slice(1)&&M.find(m=>m.id===location.hash.slice(1))?location.hash.slice(1):'character-intro'));
+</script></body></html>

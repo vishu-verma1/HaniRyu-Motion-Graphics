@@ -1,0 +1,20 @@
+{
+  "name": "haniryu-motion-library",
+  "version": "1.0.0",
+  "scripts": {
+    "render": "node tools/render.mjs",
+    "qa": "node tools/qa.mjs",
+    "samples": "node tools/build-gallery-data.mjs",
+    "manifest": "node tools/make-manifest.mjs",
+    "build": "node tools/make-manifest.mjs && node tools/make-index.mjs && node tools/build-gallery-data.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "HaniRyu reusable anime motion graphics",
+  "dependencies": {
+    "puppeteer-core": "^24.43.1"
+  },
+  "private": true,
+  "type": "module"
+}

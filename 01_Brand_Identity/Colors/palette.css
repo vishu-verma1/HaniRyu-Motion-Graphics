@@ -1,0 +1,33 @@
+/* HaniRyu palette — the ONLY colours templates may use. Opacity variations of these are fine.
+   Everything is a CSS variable so a theme (cfg.theme, see _engine/engine.js) can restyle every template.
+   Defaults below ARE the HaniRyu brand — an empty theme renders exactly this. */
+:root{
+  /* base colours (themeable: bg, text, muted, red = accent, gold = accent 2) */
+  --bg:#0b0b0c;          /* deep charcoal / near-black — primary background  ("theme colour") */
+  --bg-2:#111113;
+  --panel:#151517;       /* cards, panels */
+  --panel-2:#1c1c1f;
+  --text:#efe9df;        /* warm white — primary text */
+  --muted:#8d8a84;       /* secondary text */
+  --dim:#5a5853;         /* tertiary / disabled */
+  --red:#c8232c;         /* cinematic red — the accent: emphasis, theory, tension ("graphic colour") */
+  --gold:#b89b5e;        /* muted gold — selective: evidence, canon, key details ("graphic colour 2") */
+  /* fonts (themeable) */
+  --font-display:"HR Display",serif;
+  --font-body:"HR Body","Inter",sans-serif;
+}
+/* Derived colours. Declared on #stage too so they are recomputed from a theme's overridden base colours
+   (a var() inside a custom property is resolved where it is declared, not where it is used). */
+:root,#stage{
+  --line:color-mix(in srgb,var(--text) 16%,transparent);
+  --line-strong:color-mix(in srgb,var(--text) 34%,transparent);
+  --red-soft:color-mix(in srgb,var(--red) 16%,transparent);
+  --gold-soft:color-mix(in srgb,var(--gold) 14%,transparent);
+  --text-soft:color-mix(in srgb,var(--text) 65%,var(--muted));  /* secondary body copy on dark */
+  --text-mid:color-mix(in srgb,var(--text) 50%,var(--muted));
+  --ink:var(--bg);                                              /* text on inverted (light) cards */
+  --ink-muted:color-mix(in srgb,var(--bg) 72%,var(--text));
+  --pin-hi:color-mix(in srgb,var(--red) 75%,#fff);
+  --pin-lo:color-mix(in srgb,var(--red) 62%,#000);
+  --scrim:var(--bg);
+}

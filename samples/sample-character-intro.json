@@ -1,0 +1,16 @@
+{
+  "template": "character-intro",
+  "kicker": "Sample · Fictional Character",
+  "name": "Kaito Arashi",
+  "altName": "काइतो अराशी",
+  "role": "Rogue Swordsman",
+  "description": "Ek aisa talwarbaaz jiska ateet khud usse bhi yaad nahi. एक ही सवाल उसे हर लड़ाई में आगे धकेलता है — आख़िर वो किसके लिए लड़ रहा है?",
+  "facts": [
+    { "label": "Affiliation", "value": "Unknown" },
+    { "label": "First seen", "value": "Episode 1" },
+    { "label": "Status", "value": "Alive" }
+  ],
+  "image": "assets/placeholders/portrait.svg",
+  "backgroundImage": "",
+  "duration": 8
+}

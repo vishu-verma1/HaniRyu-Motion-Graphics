@@ -1,0 +1,340 @@
+/* HaniRyu Motion Engine
+ * Deterministic, seekable animation runtime. Every animation is a paused Web Animation whose
+ * currentTime is driven by HR.seek(t) — so previews play in real time and renders are frame-exact.
+ */
+(function () {
+  const HR = (window.HR = { W: 1920, H: 1080, FPS: 60, portrait: false, anims: [], loading: [], t: 0, duration: 8, tpl: null, C: {}, cues: [] });
+  const params = new URLSearchParams(location.search);
+  HR.mode = params.get('render') ? 'render' : params.get('embed') ? 'embed' : 'view';
+  const scriptSrc = document.currentScript.src;
+  HR.base = new URL('../', scriptSrc).href; // library root
+
+  /* ---------- easing: the HaniRyu motion curves ---------- */
+  HR.ease = {
+    out: 'cubic-bezier(.16,1,.3,1)',      // default entrance — fast start, long soft settle
+    soft: 'cubic-bezier(.33,1,.68,1)',    // gentler entrance
+    io: 'cubic-bezier(.65,0,.35,1)',      // moves between states
+    in: 'cubic-bezier(.55,0,1,.45)',      // exits
+    drift: 'cubic-bezier(.4,0,.6,1)',     // ambient camera
+    lin: 'linear',
+  };
+  const E = HR.ease;
+
+  /* ---------- DOM helpers ---------- */
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  function applyProps(n, props) {
+    for (const k in props || {}) {
+      const v = props[k];
+      if (v == null || v === false) continue;
+      if (k === 'class') n.setAttribute('class', v);
+      else if (k === 'style') typeof v === 'string' ? (n.style.cssText = v) : Object.assign(n.style, v);
+      else if (k === 'text') n.textContent = v;
+      else if (k === 'html') n.innerHTML = v;
+      else n.setAttribute(k, v === true ? '' : v);
+    }
+  }
+  function addKids(n, kids) {
+    for (const k of kids.flat()) if (k != null && k !== false) n.append(k.nodeType ? k : document.createTextNode(k));
+  }
+  HR.h = (tag, props, ...kids) => { const n = document.createElement(tag); applyProps(n, typeof props === 'string' ? { class: props } : props); addKids(n, kids); return n; };
+  HR.svg = (tag, props, ...kids) => { const n = document.createElementNS(SVGNS, tag); applyProps(n, props); addKids(n, kids); return n; };
+  const h = HR.h;
+
+  HR.merge = function merge(a, b) {
+    if (b === undefined) return a;
+    if (Array.isArray(b) || b === null || typeof b !== 'object') return b;
+    const out = Object.assign({}, a && typeof a === 'object' && !Array.isArray(a) ? a : {});
+    for (const k in b) out[k] = merge(out[k], b[k]);
+    return out;
+  };
+
+  /* colour helper: HR.alpha('text', .85) -> 85 % of a theme colour (works with any theme) */
+  HR.alpha = (name, a) => `color-mix(in srgb,var(--${name}) ${Math.round(a * 100)}%,transparent)`;
+
+  /* ---------- theme ----------
+   * cfg.theme overrides the brand look for ANY template. Every key is optional — empty/missing = the HaniRyu default.
+   *   bg        theme colour (background)     text    primary text colour      muted   secondary text colour
+   *   accent    graphic colour (red by default)   accent2   second graphic colour (gold by default)   panel   card colour
+   *   fontDisplay / fontBody          font family name (installed font, or one of the bundled: "HR Display", "HR Body")
+   *   fontDisplayFile / fontBodyFile  path or data: URL of a .ttf/.otf/.woff2 to load (wins over the family name)           */
+  HR.THEME = {
+    colors: [
+      { key: 'bg', label: 'Theme colour (background)', cssVar: '--bg', def: '#0b0b0c' },
+      { key: 'accent', label: 'Graphic colour (accent)', cssVar: '--red', def: '#c8232c' },
+      { key: 'accent2', label: 'Graphic colour 2 (evidence / canon)', cssVar: '--gold', def: '#b89b5e' },
+      { key: 'text', label: 'Text colour', cssVar: '--text', def: '#efe9df' },
+      { key: 'muted', label: 'Secondary text colour', cssVar: '--muted', def: '#8d8a84' },
+      { key: 'panel', label: 'Card / panel colour', cssVar: '--panel', def: '#151517' },
+    ],
+    fonts: [
+      { key: 'fontDisplay', label: 'Headline font', fileKey: 'fontDisplayFile', cssVar: '--font-display', fallback: '"HR Display",serif', def: 'HR Display' },
+      { key: 'fontBody', label: 'Body font', fileKey: 'fontBodyFile', cssVar: '--font-body', fallback: '"HR Body","Inter",sans-serif', def: 'HR Body' },
+    ],
+    fontChoices: [
+      { label: 'HaniRyu default', value: '' },
+      { label: 'Playfair Display (serif)', value: 'HR Display' },
+      { label: 'Inter (clean sans)', value: 'HR Body' },
+      { label: 'Georgia (system serif)', value: 'Georgia' },
+      { label: 'Helvetica / Arial (system sans)', value: 'Helvetica Neue' },
+      { label: 'DejaVu Sans Mono (mono)', value: 'DejaVu Sans Mono' },
+    ],
+  };
+  const stackOf = (family, fallback) => (/["',]/.test(family) ? family : `"${family}"`) + ',' + fallback;
+  let themeVars = [], themeStyle = null;
+  function applyTheme(st, theme) {
+    themeVars.forEach((v) => st.style.removeProperty(v)); themeVars = [];
+    if (themeStyle) { themeStyle.remove(); themeStyle = null; }
+    const t = theme && typeof theme === 'object' ? theme : {};
+    const set = (v, val) => { st.style.setProperty(v, val); themeVars.push(v); };
+    HR.THEME.colors.forEach((c) => { if (t[c.key]) set(c.cssVar, t[c.key]); });
+    if (t.bg && !t.panel) { // keep cards readable on a custom background: same relationship as the brand palette
+      set('--bg-2', 'color-mix(in srgb,var(--bg) 98%,var(--text))'); set('--panel', 'color-mix(in srgb,var(--bg) 95.5%,var(--text))'); set('--panel-2', 'color-mix(in srgb,var(--bg) 92.5%,var(--text))');
+    }
+    let css = '';
+    HR.THEME.fonts.forEach((f, i) => {
+      const file = t[f.fileKey], fam = t[f.key];
+      if (file) { const name = 'HR Custom ' + i; css += `@font-face{font-family:"${name}";src:url("${HR.resolve(file)}");font-weight:100 900}`; set(f.cssVar, stackOf(name, f.fallback)); }
+      else if (fam) set(f.cssVar, stackOf(fam, f.fallback));
+    });
+    if (css) { themeStyle = h('style', { text: css }); document.head.append(themeStyle); }
+  }
+  HR.applyTheme = applyTheme;
+
+  /* ---------- assets ---------- */
+  HR.resolve = (src) => {
+    if (!src) return '';
+    if (/^(data:|blob:|https?:|file:)/.test(src)) return src;
+    if (src.startsWith('/')) return 'file://' + src;
+    return new URL(src, HR.base).href;
+  };
+  HR.preload = (src) => { const p = new Promise((res) => { const i = new Image(); i.onload = i.onerror = () => res(i); i.src = src; }); HR.loading.push(p); return p; };
+  HR.img = (src, cls, props) => { const u = HR.resolve(src); HR.preload(u); return h('img', Object.assign({ src: u, class: cls || '', draggable: 'false' }, props)); };
+  HR.bgImage = (el, src) => { const u = HR.resolve(src); HR.preload(u); el.style.backgroundImage = `url("${u}")`; return el; };
+
+  /* ---------- sound cues ----------
+   * Templates (and the helpers below) register WHERE a sound belongs: HR.cue(kind, atSeconds, gain).
+   * kinds: tick · whoosh · chime · impact · riser  (files + base gains live in 13_Sound_Effects/sounds.json).
+   * tools/render.mjs reads the final list with window.__cues(), mixes a track and muxes it into the video. */
+  HR.cue = (kind, at, gain = 1) => { if (Number.isFinite(at)) HR.cues.push({ kind, at: Math.max(0, +at.toFixed(3)), gain }); };
+  const MIN_GAP = { tick: 0.3, whoosh: 0.6, chime: 1.0, impact: 0.5, riser: 2.0 };
+  /* thinning: per kind keep cues at least MIN_GAP apart (the louder one wins), drop anything outside the clip */
+  HR.soundCues = () => {
+    const out = [], last = {};
+    [...HR.cues].filter((c) => c.at < HR.duration - 0.05).sort((a, b) => a.at - b.at || b.gain - a.gain).forEach((c) => {
+      const p = last[c.kind];
+      if (p && c.at - p.at < (MIN_GAP[c.kind] ?? 0.3)) { if (c.gain > p.gain) { out[out.indexOf(p)] = c; last[c.kind] = c; } return; }
+      out.push(c); last[c.kind] = c;
+    });
+    return out.sort((a, b) => a.at - b.at);
+  };
+  window.__cues = () => HR.soundCues();
+
+  /* ---------- animation primitives ---------- */
+  HR.A = (el, frames, o = {}) => {
+    const a = el.animate(frames, { duration: Math.max(1, (o.dur ?? 0.8) * 1000), delay: (o.at ?? 0) * 1000, easing: o.ease || E.out, fill: o.fill || 'both', iterations: 1 });
+    a.pause(); a.currentTime = 0; HR.anims.push(a); return a;
+  };
+  const A = HR.A;
+  HR.fadeIn = (el, at = 0, dur = 0.8, o = {}) => A(el, [{ opacity: 0 }, { opacity: 1 }], Object.assign({ at, dur, ease: E.soft }, o));
+  HR.fadeUp = (el, at = 0, dur = 0.9, dy = 28, o = {}) => (HR.cue('tick', at, 0.3), A(el, [{ opacity: 0, transform: `translateY(${dy}px)` }, { opacity: 1, transform: 'none' }], Object.assign({ at, dur }, o)));
+  HR.fadeSide = (el, at = 0, dur = 0.9, dx = -40, o = {}) => (HR.cue('tick', at, 0.3), A(el, [{ opacity: 0, transform: `translateX(${dx}px)` }, { opacity: 1, transform: 'none' }], Object.assign({ at, dur }, o)));
+  HR.pop = (el, at = 0, dur = 0.7, o = {}) => (HR.cue('tick', at, 0.4), A(el, [{ opacity: 0, transform: 'scale(.86)' }, { opacity: 1, transform: 'none' }], Object.assign({ at, dur }, o)));
+  const INSET = { right: 'inset(0 100% 0 0)', left: 'inset(0 0 0 100%)', up: 'inset(100% 0 0 0)', down: 'inset(0 0 100% 0)' };
+  HR.mask = (el, at = 0, dur = 1, dir = 'right', o = {}) => (dur >= 0.6 && HR.cue('whoosh', at, 0.5), A(el, [{ clipPath: INSET[dir] }, { clipPath: 'inset(0 0 0 0)' }], Object.assign({ at, dur, ease: E.io }, o)));
+  HR.grow = (el, at = 0, dur = 0.9, axis = 'x', o = {}) => A(el, [{ transform: axis === 'x' ? 'scaleX(0)' : 'scaleY(0)' }, { transform: 'none' }], Object.assign({ at, dur, ease: E.io }, o));
+  HR.exit = (el, at, dur = 0.5, o = {}) => A(el, [{ opacity: 1 }, { opacity: 0 }], Object.assign({ at, dur, ease: E.in, fill: 'forwards' }, o));
+  /* slow camera move across the whole clip: from/to are {s,x,y} */
+  HR.drift = (el, from, to, o = {}) => {
+    const tf = (v) => `translate(${v.x || 0}px,${v.y || 0}px) scale(${v.s ?? 1})`;
+    return A(el, [{ transform: tf(from) }, { transform: tf(to) }], Object.assign({ at: 0, dur: HR.duration, ease: E.drift }, o));
+  };
+  /* stroke-draw for SVG shapes (give them pathLength="1") */
+  HR.draw = (el, at = 0, dur = 1, o = {}) => { el.style.strokeDasharray = '1'; return A(el, [{ strokeDashoffset: 1, opacity: 0, offset: 0 }, { strokeDashoffset: 0.98, opacity: 1, offset: 0.02 }, { strokeDashoffset: 0, opacity: 1, offset: 1 }], Object.assign({ at, dur, ease: E.io }, o)); };
+  /* minimal glitch: use sparingly, only when the moment is unstable/unsettling */
+  HR.glitch = (el, at, dur = 0.32) => (HR.cue('impact', at, 0.5), A(el, [
+    { transform: 'translateX(0)', opacity: 1, offset: 0 }, { transform: 'translateX(-9px)', opacity: .8, offset: .12 }, { transform: 'translateX(7px)', opacity: 1, offset: .24 },
+    { transform: 'translateX(-4px)', opacity: .65, offset: .4 }, { transform: 'translateX(5px)', opacity: 1, offset: .6 }, { transform: 'translateX(0)', opacity: 1, offset: 1 }],
+    { at, dur, ease: E.lin, fill: 'none' }));
+
+  /* split text into words that mask-rise (mode 'rise') or fade (mode 'fade'). *word* => emphasis. \n => line break.
+     returns the time at which the last word finishes. */
+  HR.words = (parent, text, o = {}) => {
+    const at = o.at ?? 0, stagger = o.stagger ?? 0.07, dur = o.dur ?? 0.85, mode = o.mode || 'rise', emCls = o.em || 'em';
+    let i = 0, end = at;
+    String(text ?? '').split('\n').forEach((line, li) => {
+      if (li) parent.append(h('br'));
+      line.split('*').forEach((seg, si) => {
+        const emph = si % 2 === 1;
+        seg.split(/(\s+)/).forEach((tok) => {
+          if (!tok) return;
+          if (!tok.trim()) { parent.append(document.createTextNode(' ')); return; }
+          const t0 = at + i * stagger; if (i === 0) HR.cue('tick', t0, 0.6); else if (i % 4 === 0) HR.cue('tick', t0, 0.3); i++; end = Math.max(end, t0 + dur);
+          if (mode === 'rise') {
+            const wi = h('span', { class: 'wi' + (emph ? ' ' + emCls : ''), text: tok });
+            parent.append(h('span', 'w', wi));
+            A(wi, [{ transform: 'translateY(112%)' }, { transform: 'none' }], { at: t0, dur, ease: E.out });
+          } else {
+            const w = h('span', { class: 'wf' + (emph ? ' ' + emCls : ''), text: tok });
+            parent.append(w);
+            A(w, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { at: t0, dur, ease: E.soft });
+          }
+        });
+      });
+    });
+    return end;
+  };
+  /* start times for n sequential items between [start,end]; explicit item.at (seconds) wins (narration sync) */
+  HR.sched = (items, start, end, maxStep = 1.2) => {
+    const n = Math.max(1, items.length), step = Math.min(maxStep, (end - start) / n);
+    return items.map((it, i) => (it && typeof it.at === 'number' ? it.at : start + i * step));
+  };
+  HR.text = (v) => (v == null ? '' : String(v));
+
+  /* ---------- background ---------- */
+  HR.background = (bg, cfg, o = {}) => {
+    bg.append(h('div', 'bg-base'), h('div', 'bg-glow'));
+    if (o.grid !== false) bg.append(h('div', 'bg-grid'));
+    const src = o.image || cfg.backgroundImage;
+    if (src) {
+      const wrap = h('div', { style: { overflow: 'hidden' } });
+      const im = h('div', 'bg-image'); HR.bgImage(im, src);
+      wrap.append(im, h('div', { class: 'bg-dim', style: { opacity: o.dim ?? cfg.backgroundDim ?? 0.55 } }));
+      bg.append(wrap);
+      HR.drift(im, { s: 1.0 }, { s: o.push ?? 1.08, x: o.pan ?? 0 });
+    }
+    bg.append(h('div', 'bg-vignette'));
+    const gr = h('div', 'bg-grain'); bg.append(gr);
+    A(gr, [{ transform: 'translate(0,0)' }, { transform: 'translate(-128px,64px)' }], { dur: HR.duration, ease: E.lin });
+  };
+
+  /* ---------- shared components ---------- */
+  const C = HR.C;
+  C.emblem = (size = 40) => HR.svg('svg', { width: size, height: size, viewBox: '0 0 48 48', fill: 'none', class: 'emblem' },
+    HR.svg('circle', { cx: 24, cy: 24, r: 20, 'stroke-width': 2.6, class: 'e-stroke' }),
+    HR.svg('path', { d: 'M15 30 L24 14 L33 30', 'stroke-width': 2.6, 'stroke-linejoin': 'miter', 'stroke-linecap': 'butt', class: 'e-stroke' }),
+    HR.svg('circle', { cx: 36, cy: 11, r: 5.2, class: 'e-dot' }));
+  C.logo = (o = {}) => {
+    const s = o.size || 34;
+    return h('div', { class: 'logo', style: o.style }, C.emblem(s * 1.25),
+      h('div', 'col', h('div', { class: 'wm', style: { fontSize: s + 'px' }, html: 'HANI<b>RYU</b>' }),
+        o.tagline === false ? null : h('div', { class: 'sub', style: { fontSize: Math.max(11, s * 0.34) + 'px' }, text: o.tagline || 'Anime Explained & Analysed' })));
+  };
+  C.brackets = (frame, cls = '') => ['tl', 'tr', 'bl', 'br'].map((p) => { const b = h('i', 'brk ' + p + ' ' + cls); frame.append(b); return b; });
+  C.tag = (text, variant = '', icon) => h('span', 'tag ' + variant, icon || null, text);
+  C.icon = (name, color = 'currentColor') => {
+    const P = {
+      check: 'M4 12.5 L9.5 18 L20 6', q: 'M8.5 8.5 C8.5 5 15.5 5 15.5 9 C15.5 12 12 12 12 15.5 M12 19.5 L12 19.6',
+      x: 'M6 6 L18 18 M18 6 L6 18', bolt: 'M13 3 L5 14 H11 L10 21 L19 9 H13 Z', eye: 'M2 12 C6 5 18 5 22 12 C18 19 6 19 2 12 Z M12 9 a3 3 0 1 0 0.01 0',
+      bell: 'M6 17 V11 a6 6 0 0 1 12 0 V17 L20 19 H4 Z M10 21 H14', play: 'M8 5 L19 12 L8 19 Z', dot: 'M12 8 a4 4 0 1 0 0.01 0', diamond: 'M12 3 L21 12 L12 21 L3 12 Z',
+      arrow: 'M4 12 H20 M14 6 L20 12 L14 18', scale: 'M12 3 V20 M5 7 H19 M5 7 L2 14 H8 Z M19 7 L16 14 H22 Z', swords: 'M5 5 L19 19 M19 5 L5 19',
+    };
+    return HR.svg('svg', { viewBox: '0 0 24 24', width: 18, height: 18, fill: 'none', style: `stroke:${color}`, 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, HR.svg('path', { d: P[name] || P.dot }));
+  };
+  /* standard header: eyebrow + word-rise title + short rule. o: {size, rule:false, ruleTop, variant:'b', cls} */
+  C.header = (root, cfg, o = {}) => {
+    const v = o.variant || '';
+    const k = h('div', { class: 'eyebrow hdr-k ' + v, text: cfg.kicker });
+    const t = h('div', { class: (o.cls || 'display s') + ' hdr-t ' + v }); if (o.size) t.style.fontSize = o.size + 'px';
+    const hr = o.rule === false ? null : h('div', { class: 'rule hdr-rule ' + v }); if (hr && o.ruleTop) hr.style.top = o.ruleTop + 'px';
+    root.append(k, t, ...(hr ? [hr] : []));
+    HR.fadeSide(k, 0.3, 0.8, -20); HR.words(t, cfg.title, { at: 0.45, stagger: 0.09 }); if (hr) HR.grow(hr, 0.9, 0.8);
+    return { k, t, hr };
+  };
+  /* branded footer: logo left, label right */
+  C.chrome = (root, cfg, label) => {
+    if (cfg.branding === false) return null;
+    const el = h('div', 'chrome', C.logo({ size: 22, tagline: false, style: { opacity: 0.8 } }), h('div', { class: 'micro', text: label || '' }));
+    root.append(el); HR.fadeIn(el, 0.6, 1);
+    return el;
+  };
+  /* placeholder-aware avatar circle */
+  C.avatar = (src, size, ring) => {
+    const d = h('div', { class: 'avatar', style: { width: size + 'px', height: size + 'px', borderColor: ring || '' } });
+    d.append(HR.img(src || 'assets/placeholders/portrait.svg', 'cover-img'));
+    return d;
+  };
+
+  /* ---------- template registry & lifecycle ---------- */
+  HR.template = (t) => { HR.tpl = t; };
+  const stage = () => document.getElementById('stage');
+  let playing = false, raf = 0, tStart = 0, tOffset = 0, loop = true;
+
+  HR.seek = (t) => { HR.t = Math.max(0, t); const ms = HR.t * 1000; for (const a of HR.anims) a.currentTime = ms; };
+  window.__seek = (t) => { HR.seek(t); return HR.t; };
+
+  async function build(override) {
+    const T = HR.tpl, st = stage();
+    const cfg = (HR.cfg = HR.merge(HR.merge(T.defaults, window.HR_OVERRIDE), override));
+    // aspect ratio: 16:9 (1920×1080) or 9:16 (1080×1920)
+    HR.portrait = cfg.aspect === '9:16'; HR.W = HR.portrait ? 1080 : 1920; HR.H = HR.portrait ? 1920 : 1080;
+    st.classList.toggle('portrait', HR.portrait);
+    st.classList.toggle('native', HR.portrait && T.portrait === 'native'); // native = template has its own 9:16 layout
+    // theme + fonts first, so any layout measured while building is final
+    applyTheme(st, cfg.theme);
+    try {
+      const cs = getComputedStyle(st), fd = cs.getPropertyValue('--font-display'), fb = cs.getPropertyValue('--font-body');
+      await Promise.all([`900 40px ${fd}`, `700 40px ${fd}`, `italic 500 40px ${fd}`, `400 30px ${fb}`, `600 20px ${fb}`, `500 20px ${fb}`].map((f) => document.fonts.load(f, 'AaHani आ अनिमे ।')));
+      await document.fonts.ready;
+    } catch (e) {}
+    HR.anims.forEach((a) => a.cancel()); HR.anims = []; HR.loading = []; HR.cues = [];
+    st.replaceChildren();
+    HR.duration = cfg.duration || T.duration;
+    if (cfg.transparent != null) st.classList.toggle('transparent', !!cfg.transparent);
+    const bg = h('div', 'hr-bg'), content = h('div', 'hr-content');
+    st.append(bg, content);
+    let root = content;
+    if (HR.portrait && T.portrait !== 'native') { // template is laid out for 16:9: fit it by width inside the tall frame
+      const k = HR.W / 1920, top = cfg.portraitAlign === 'top' ? 0 : (HR.H - 1080 * k) / 2;
+      root = h('div', { class: 'hr-design', style: { transform: `translate(0,${top}px) scale(${k})` } }); content.append(root);
+    }
+    if (!T.ownBackground) HR.background(bg, cfg, T.background ? T.background(cfg) : {});
+    T.build({ cfg, root, bg, dur: HR.duration, HR });
+    if (!T.noGlobalExit && cfg.exit !== false) HR.cue('whoosh', HR.duration - (cfg.exitDuration ?? 0.55), 0.25);
+    if (!T.noGlobalExit && cfg.exit !== false) HR.exit(content, HR.duration - (cfg.exitDuration ?? 0.55), cfg.exitDuration ?? 0.55);
+    await Promise.all(HR.loading);
+    fit();
+    HR.seek(Math.min(HR.t, HR.duration));
+    post({ type: 'hr:built', duration: HR.duration, aspect: HR.portrait ? '9:16' : '16:9', w: HR.W, h: HR.H, cues: HR.soundCues() });
+  }
+  HR.rebuild = build;
+
+  function post(m) { try { parent !== window && parent.postMessage(m, '*'); } catch (e) {} }
+  function fit() {
+    if (HR.mode !== 'view') return;
+    const s = Math.min(innerWidth / HR.W, innerHeight / HR.H);
+    const st = stage(); st.style.transform = `translate(${(innerWidth - HR.W * s) / 2}px,${(innerHeight - HR.H * s) / 2}px) scale(${s})`;
+  }
+  function tick(ts) {
+    if (!playing) return;
+    const t = tOffset + (ts - tStart) / 1000, d = HR.duration + 0.4;
+    if (t >= d) { if (loop) { tStart = ts; tOffset = 0; HR.seek(0); } else { playing = false; HR.seek(HR.duration); post({ type: 'hr:time', t: HR.duration, playing }); return; } }
+    else HR.seek(t);
+    post({ type: 'hr:time', t: HR.t, dur: HR.duration, playing });
+    raf = requestAnimationFrame(tick);
+  }
+  HR.play = (from) => { if (from != null) HR.seek(from); tOffset = HR.t >= HR.duration ? 0 : HR.t; playing = true; tStart = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); };
+  HR.pause = () => { playing = false; cancelAnimationFrame(raf); post({ type: 'hr:time', t: HR.t, dur: HR.duration, playing }); };
+
+  window.addEventListener('message', async (e) => {
+    const d = e.data || {}; if (!d.type || !String(d.type).startsWith('hr:')) return;
+    if (d.type === 'hr:config') { const was = playing; await build(d.cfg); if (was) HR.play(HR.t); }
+    else if (d.type === 'hr:seek') { HR.pause(); HR.seek(d.t); post({ type: 'hr:time', t: HR.t, dur: HR.duration, playing: false }); }
+    else if (d.type === 'hr:play') { loop = d.loop !== false; HR.play(d.from); }
+    else if (d.type === 'hr:pause') HR.pause();
+    else if (d.type === 'hr:loop') loop = !!d.loop;
+    else if (d.type === 'hr:transparent') stage().classList.toggle('transparent', !!d.on);
+  });
+  window.addEventListener('resize', fit);
+
+  HR.start = async function () {
+    document.body.classList.add(HR.mode); document.documentElement.classList.add(HR.mode);
+    const vp = h('div', { id: 'viewport' }, h('div', { id: 'stage' })); document.body.append(vp);
+    if (params.get('bg') === 'transparent') stage().classList.add('transparent');
+    fit();
+    await build();
+    const T = HR.tpl;
+    post({ type: 'hr:ready', meta: { id: T.id, name: T.name, category: T.category, description: T.description, duration: T.duration, portrait: T.portrait || 'fit', defaults: T.defaults, fields: T.fields, theme: HR.THEME } });
+    window.__ready = true;
+    if (HR.mode === 'view' || (HR.mode === 'embed' && params.get('autoplay') !== '0')) HR.play(0);
+  };
+})();
