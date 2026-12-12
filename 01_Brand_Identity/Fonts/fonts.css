@@ -1,0 +1,9 @@
+/* HaniRyu typography — composite families: Latin + Devanagari resolve automatically per glyph.
+   HR Display = Playfair Display (Latin) + Noto Serif Devanagari  -> headlines, statements
+   HR Body    = Inter (Latin)            + Noto Sans Devanagari   -> explanations, labels      */
+@font-face{font-family:"HR Display";src:url("PlayfairDisplay-Variable.ttf");font-weight:100 900;font-style:normal;unicode-range:U+0000-08FF,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2190-21FF,U+2212,U+2215,U+25A0-25FF;}
+@font-face{font-family:"HR Display";src:url("PlayfairDisplay-Italic-Variable.ttf");font-weight:100 900;font-style:italic;unicode-range:U+0000-08FF,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2190-21FF,U+2212,U+2215,U+25A0-25FF;}
+@font-face{font-family:"HR Display";src:url("NotoSerifDevanagari-Variable.ttf");font-weight:100 900;font-style:normal;unicode-range:U+0900-097F,U+1CD0-1CFF,U+200C-200D,U+25CC,U+A830-A839,U+A8E0-A8FF;}
+@font-face{font-family:"HR Display";src:url("NotoSerifDevanagari-Variable.ttf");font-weight:100 900;font-style:italic;unicode-range:U+0900-097F,U+1CD0-1CFF,U+200C-200D,U+25CC,U+A830-A839,U+A8E0-A8FF;}
+@font-face{font-family:"HR Body";src:url("Inter-Variable.ttf");font-weight:100 900;font-style:normal;unicode-range:U+0000-08FF,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,U+2190-21FF,U+2212,U+2215,U+25A0-25FF;}
+@font-face{font-family:"HR Body";src:url("NotoSansDevanagari-Variable.ttf");font-weight:100 900;font-style:normal;unicode-range:U+0900-097F,U+1CD0-1CFF,U+200C-200D,U+25CC,U+A830-A839,U+A8E0-A8FF;}

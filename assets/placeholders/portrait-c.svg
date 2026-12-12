@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232327"/><stop offset="1" stop-color="#0d0d0f"/></linearGradient>
+<radialGradient id="r" cx=".5" cy=".38" r=".6"><stop offset="0" stop-color="#8d8a84" stop-opacity=".34"/><stop offset="1" stop-color="#8d8a84" stop-opacity="0"/></radialGradient></defs>
+<rect width="800" height="1000" fill="url(#g)"/><rect width="800" height="1000" fill="url(#r)"/>
+<path d="M110 1000 C120 770 250 705 400 705 C550 705 680 770 690 1000Z" fill="#1c1c20" stroke="#2c2c31" stroke-width="2"/>
+<rect x="355" y="560" width="90" height="170" rx="30" fill="#1c1c20"/>
+<ellipse cx="400" cy="400" rx="118" ry="145" fill="#1f1f23" stroke="#2c2c31" stroke-width="2"/><path d="M270 410 C250 250 340 190 400 190 C460 190 550 250 530 410 C520 330 480 285 400 285 C320 285 280 330 270 410Z" fill="#242428"/>
+<g stroke="#4a4843" stroke-width="3" fill="none"><path d="M40 90 V40 H90"/><path d="M710 40 H760 V90"/><path d="M40 910 V960 H90"/><path d="M710 960 H760 V910"/></g>
+<text x="400" y="930" font-family="Arial,Helvetica,sans-serif" font-weight="600" font-size="20" letter-spacing="5.6000000000000005" fill="#6f6c66" text-anchor="middle">CHARACTER IMAGE</text><text x="400" y="968" font-family="Arial,Helvetica,sans-serif" font-weight="600" font-size="14" letter-spacing="3.9200000000000004" fill="#6f6c66" text-anchor="middle">REPLACE WITH YOUR IMAGE</text></svg>

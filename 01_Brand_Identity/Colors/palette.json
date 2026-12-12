@@ -1,0 +1,8 @@
+{
+  "background": {"hex": "#0b0b0c", "role": "Primary background — deep charcoal / near-black"},
+  "panel":      {"hex": "#151517", "role": "Cards and panels"},
+  "text":       {"hex": "#efe9df", "role": "Primary text — warm white"},
+  "muted":      {"hex": "#8d8a84", "role": "Secondary text — muted grey"},
+  "red":        {"hex": "#c8232c", "role": "Accent — cinematic red: emphasis, tension, THEORY"},
+  "gold":       {"hex": "#b89b5e", "role": "Secondary accent — muted gold, selective: EVIDENCE, CANON, key detail"}
+}

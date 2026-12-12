@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 150" width="1520" height="300" fill="none">
+  <g transform="translate(10,20) scale(2.5)">
+    <circle cx="24" cy="24" r="20" stroke="#efe9df" stroke-width="2.6"/>
+    <path d="M15 30 L24 14 L33 30" stroke="#efe9df" stroke-width="2.6" stroke-linejoin="miter"/>
+    <circle cx="36" cy="11" r="5.2" fill="#c8232c"/>
+  </g>
+  <text x="170" y="88" font-family="'Playfair Display','Playfair',Georgia,serif" font-weight="800" font-size="72" letter-spacing="10" fill="#efe9df">HANI<tspan fill="#c8232c">RYU</tspan></text>
+  <text x="174" y="124" font-family="Inter,'Helvetica Neue',Arial,sans-serif" font-weight="600" font-size="19" letter-spacing="6.4" fill="#8d8a84">ANIME EXPLAINED &amp; ANALYSED</text>
+</svg>
