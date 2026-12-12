@@ -3,8 +3,9 @@
      default   – template defaults, 16:9
      stress    – every long string + a long Hindi sentence, 16:9
      portrait  – 9:16 with stress text
+     (default mode also checks the sound cue list; --cues prints it)
      theme     – wild theme colours; fails if any brand colour (red/gold/warm white/muted) is still painted anywhere
-   node tools/qa.mjs [--shots] [--only id] [--modes default,stress]   (--shots writes stills to exports/previews/qa/) */
+   node tools/qa.mjs [--shots] [--cues] [--only id] [--modes default,stress]   (--shots writes stills to exports/previews/qa/) */
 import fs from 'node:fs'; import path from 'node:path';
 import { ROOT, loadManifest, templateUrl, launchBrowser, makeOpt, sizeFor } from './lib.mjs';
 const args = process.argv.slice(2), opt = makeOpt(args), shots = !!opt('shots', false), only = opt('only', null);
@@ -43,6 +44,13 @@ for (const m of loadManifest().filter((x) => !only || x.id === only)) for (const
     }
     return res; }, mode, size.width, size.height);
   if (shots) fs.writeFileSync(path.join(ROOT, `exports/previews/qa/${m.id}_${mode}.png`), await page.screenshot());
+  if (mode === 'default') { // every template must produce a sensible, in-range, not-too-dense sound cue list
+    const cues = await page.evaluate('window.__cues()'), kinds = {}; cues.forEach((c) => { kinds[c.kind] = (kinds[c.kind] || 0) + 1; });
+    if (!cues.length) out.push('no sound cues');
+    if (cues.some((c) => c.at < 0 || c.at >= dur)) out.push('sound cue outside the clip');
+    if (cues.length / dur > 3) out.push(`too many sound cues (${cues.length} in ${dur}s)`);
+    if (process.argv.includes('--cues')) console.log(`       cues ${String(cues.length).padStart(2)}  ${JSON.stringify(kinds)}`);
+  }
   const status = errs.length || out.length ? 'ISSUES' : 'ok'; if (status !== 'ok') bad++;
   console.log(`${status.padEnd(6)} ${m.id.padEnd(20)} ${mode}`, errs.length ? '\n   errors: ' + errs.join(' | ') : '', out.length ? '\n   ' + out.slice(0, 6).join('\n   ') : '');
   await page.close();

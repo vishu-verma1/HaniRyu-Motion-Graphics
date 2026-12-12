@@ -36,6 +36,7 @@ HR.template({
     const he = HR.words(hl, cfg.headline, { at: 0.8, stagger: 0.11, dur: 1.0 });
     const sl = h('div', { class: 'body l es-sl', text: cfg.subline }); L.append(sl); HR.fadeUp(sl, he - 0.2, 0.9, 16);
     const CL = Math.max(3, cfg.clickAt || 6);
+    HR.cue('tick', CL, 0.9); HR.cue('chime', CL + 0.1, 0.6);
     const pillBox = h('div', 'es-pillbox'); L.append(pillBox);
     const mkPill = (cls, txt, icon) => h('div', 'tag es-pill ' + cls, icon, txt);
     const bell = h('span', 'es-bell', HR.C.icon('bell', 'currentColor')); bell.firstChild.setAttribute('width', 30); bell.firstChild.setAttribute('height', 30);

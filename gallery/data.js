@@ -223,3 +223,40 @@ window.HR_THEMES = {
   "muted": "#8d87a0"
  }
 };
+window.HR_SOUNDS = {
+ "tick": {
+  "file": "ui_tick.wav",
+  "gain": 0.55,
+  "pitchVariation": 0.04,
+  "pan": 0.25,
+  "use": "list points, words, timeline events"
+ },
+ "whoosh": {
+  "file": "whoosh_soft.wav",
+  "gain": 0.6,
+  "pitchVariation": 0.03,
+  "pan": 0,
+  "use": "wipes, masks, curtains, exits"
+ },
+ "chime": {
+  "file": "reveal_chime.wav",
+  "gain": 0.6,
+  "pitchVariation": 0,
+  "pan": 0,
+  "use": "reveals, 'subscribed', evidence zoom"
+ },
+ "impact": {
+  "file": "impact_low.wav",
+  "gain": 0.8,
+  "pitchVariation": 0,
+  "pan": 0,
+  "use": "key evidence, key events, glitch"
+ },
+ "riser": {
+  "file": "riser_dark.wav",
+  "gain": 0.5,
+  "pitchVariation": 0,
+  "pan": 0,
+  "use": "build-up before a highlight"
+ }
+};

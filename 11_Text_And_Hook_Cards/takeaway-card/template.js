@@ -21,6 +21,7 @@ HR.template({
   build({ cfg, root, dur }) {
     const { h, A, svg } = HR, ease = HR.ease;
     root.append(h('div', 'fill scrim-l'));
+    HR.cue('whoosh', 0.1, 0.4);
     // orbit motif
     const CX = HR.portrait ? 760 : 1560, CY = HR.portrait ? 420 : 540, origin = `${CX}px ${CY}px`;
     const S = svg('svg', { class: 'svg-layer', width: HR.W, height: HR.H, viewBox: `0 0 ${HR.W} ${HR.H}` }); root.append(S);

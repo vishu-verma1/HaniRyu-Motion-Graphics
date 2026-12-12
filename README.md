@@ -32,12 +32,14 @@ HaniRyu_Motion_Graphics/
 ├── assets/                 placeholders/ · textures/ · backgrounds/ ← put your licensed images here
 ├── tools/                  render.mjs · qa.mjs · make-*.mjs
 ├── exports/                final/ · transparent/ · previews/
+└── settings.json           fps · aspect · sound defaults
 └── documentation/          TEMPLATES · EXPORT · WORKFLOW · ANIMATION_GUIDELINES · SOUND
 ```
 
 ## New: themes, 9:16, faster renders
 * **Theme** any template (font, text colour, graphic colour, background) — default stays the HaniRyu look: `--theme cyan-noir` or the *Look & feel* panel in the gallery. See `documentation/THEMING.md`.
 * **9:16 vertical:** `--aspect 9:16` (9 templates have native vertical layouts, 6 are fitted).
+* **Sound baked in:** every template emits sound cues; renders get a synced SFX track (+ optional music bed) — `--no-sound`, `--music`, gallery *Sound* preview. See `documentation/SOUND.md`.
 * **Parallel capture:** `--jobs 4 [--fast]`, ~2–3× faster.
 * **Shared tooling:** `tools/lib.mjs` (manifest, Chrome discovery); `manifest.json` is the source of truth — run `npm run build` after editing it.
 
@@ -62,4 +64,4 @@ Put files under `assets/` (e.g. `assets/ep12/frame.png`) and reference `assets/e
 * Logo is a working mark generated in code — swap `HR.C.emblem` for your official one.
 * MP4 cannot hold alpha; WebM alpha does not import into Premiere/Final Cut (use ProRes 4444 there).
 * Foreshadowing zoom and scene frames assume 16:9 source images.
-* No audio is baked into videos; SFX are separate files.
+* The built-in sounds are simple synthesised placeholders — swap the files in `13_Sound_Effects/` for your own library.

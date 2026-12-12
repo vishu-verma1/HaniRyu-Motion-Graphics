@@ -47,7 +47,8 @@ HR.template({
 
     /* one bar. dir 'l' grows leftwards, 'r' rightwards. x/y/w are layout data, colours come from the contender */
     const bar = (parent, i, v, x, w, y, dir, at, win) => {
-      const wrap = h('div', { class: 'pc-bar', style: { left: x + 'px', top: y - 8 + 'px', width: w + 'px' } });
+      HR.cue('tick', at, 0.4);
+            const wrap = h('div', { class: 'pc-bar', style: { left: x + 'px', top: y - 8 + 'px', width: w + 'px' } });
       const track = h('div', 'pc-track'); wrap.append(track);
       if (v == null || isNaN(v)) {
         const u = h('div', 'pc-hatch'); wrap.append(u);

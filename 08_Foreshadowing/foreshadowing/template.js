@@ -36,6 +36,7 @@ HR.template({
     const { h, A, svg } = HR, ease = HR.ease;
     const FX = 80, FY = 200, FW = 1100, FH = 619, r = cfg.region || { x: 60, y: 20, w: 15, h: 20 };
     const T = typeof cfg.highlightAt === 'number' ? cfg.highlightAt : 3.2;
+    HR.cue('whoosh', T, 0.6); HR.cue('chime', T + 0.9, 0.7);
     HR.C.header(root, cfg, { rule: false, size: HR.text(cfg.title).length > 36 ? 42 : 52 });
 
     // scene

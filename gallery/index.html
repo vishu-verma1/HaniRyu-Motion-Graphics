@@ -79,6 +79,7 @@ label.chk{display:flex;gap:6px;align-items:center;color:var(--muted);cursor:poin
     <label class="chk"><input type="checkbox" id="loop" checked> Loop</label>
     <label class="chk"><input type="checkbox" id="tr"> Transparent</label>
     <label class="chk"><input type="checkbox" id="gd"> Safe areas</label>
+    <label class="chk" title="Plays the template's sound cues while previewing (the exported video gets the same sounds)"><input type="checkbox" id="snd"> Sound</label>
     <label class="chk">Format <select id="aspect"><option value="16:9">16:9 landscape</option><option value="9:16">9:16 vertical</option></select></label><span id="asphint"></span>
   </div>
   <div class="cmd" id="cmd"></div>
@@ -94,6 +95,8 @@ const $=s=>document.querySelector(s), M=window.HR_MANIFEST, SM=window.HR_SAMPLES
 const pv=$('#pv'); let cur=null, meta=null, cfg={}, playing=true, dur=8, tnow=0, timer=null, dirty=false;
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TH=window.HR_THEMES||{};
+let cues=[],lastT=0;const SND=window.HR_SOUNDS||{};
+function playCues(a,b){for(const c of cues){if(c.at>a&&c.at<=b){const def=SND[c.kind];if(!def)continue;const au=new Audio('../13_Sound_Effects/'+def.file);au.volume=Math.min(1,(def.gain??1)*(c.gain??1));au.play().catch(()=>{});}}}
 const G={theme:{},aspect:'16:9'}; // look & format apply to every template, so they survive switching templates
 function applyGlobals(){if(Object.keys(G.theme).length)cfg.theme=clone(G.theme);else delete cfg.theme;if(G.aspect==='9:16')cfg.aspect='9:16';else delete cfg.aspect;}
 function readGlobals(){G.theme=(cfg.theme&&typeof cfg.theme==='object')?clone(cfg.theme):{};G.aspect=cfg.aspect==='9:16'?'9:16':'16:9';$('#aspect').value=G.aspect;}
@@ -113,8 +116,8 @@ addEventListener('message',e=>{const d=e.data||{};
  document.querySelectorAll('.card iframe').forEach(f=>{if(e.source===f.contentWindow&&d.type==='hr:ready'){f.dataset.poster=d.meta.duration*0.62;f.contentWindow.postMessage({type:'hr:seek',t:d.meta.duration*0.62},'*');}});
  if(e.source!==pv.contentWindow)return;
  if(d.type==='hr:ready'){meta=d.meta;dur=meta.duration;buildPresets();cfg=clone(meta.defaults);applyGlobals();renderForm();updateAspHint();updateCmd();send();if(playing)post({type:'hr:play',from:0,loop:$('#loop').checked});}
- if(d.type==='hr:built'){dur=d.duration;setGeo(d.w||1920,d.h||1080);}
- if(d.type==='hr:time'){tnow=d.t;dur=d.dur||dur;$('#scrub').value=Math.round(tnow/dur*1000);$('#tm').textContent=`${tnow.toFixed(1)} / ${dur.toFixed(1)} s`;playing=d.playing;$('#play').textContent=playing?'Pause':'Play';}
+ if(d.type==='hr:built'){dur=d.duration;cues=d.cues||[];lastT=0;setGeo(d.w||1920,d.h||1080);}
+ if(d.type==='hr:time'){if(d.t<lastT-0.05)lastT=0;if(d.playing&&$('#snd').checked)playCues(lastT,d.t);lastT=d.t;tnow=d.t;dur=d.dur||dur;$('#scrub').value=Math.round(tnow/dur*1000);$('#tm').textContent=`${tnow.toFixed(1)} / ${dur.toFixed(1)} s`;playing=d.playing;$('#play').textContent=playing?'Pause':'Play';}
 });
 function post(m){pv.contentWindow.postMessage(m,'*');}
 function load(id){cur=M.find(m=>m.id===id);document.querySelectorAll('.item').forEach(i=>i.classList.toggle('on',i.dataset.id===id));

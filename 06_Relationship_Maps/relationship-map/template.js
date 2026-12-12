@@ -83,6 +83,7 @@ HR.template({
     });
     // spotlight
     if (hasFocus) {
+      HR.cue('chime', fAt + 0.2, 0.7);
       const fe = cfg.focusEdge ? edgeEls.find((x) => x.i === cfg.focusEdge - 1) : null;
       const keepN = new Set(fe ? [fe.e.from, fe.e.to] : [cfg.focusNode]); edgeEls.forEach((x) => { if (!fe && (x.e.from === cfg.focusNode || x.e.to === cfg.focusNode)) { keepN.add(x.e.from); keepN.add(x.e.to); } });
       Object.entries(nodeEls).forEach(([id, el]) => { if (!keepN.has(id)) A(el, [{ opacity: 1 }, { opacity: 0.16 }], { at: fAt, dur: 1, ease: ease.io, fill: 'forwards' }); });

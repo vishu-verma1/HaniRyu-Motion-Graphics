@@ -3,7 +3,7 @@
  * currentTime is driven by HR.seek(t) — so previews play in real time and renders are frame-exact.
  */
 (function () {
-  const HR = (window.HR = { W: 1920, H: 1080, FPS: 60, portrait: false, anims: [], loading: [], t: 0, duration: 8, tpl: null, C: {} });
+  const HR = (window.HR = { W: 1920, H: 1080, FPS: 60, portrait: false, anims: [], loading: [], t: 0, duration: 8, tpl: null, C: {}, cues: [] });
   const params = new URLSearchParams(location.search);
   HR.mode = params.get('render') ? 'render' : params.get('embed') ? 'embed' : 'view';
   const scriptSrc = document.currentScript.src;
@@ -111,6 +111,24 @@
   HR.img = (src, cls, props) => { const u = HR.resolve(src); HR.preload(u); return h('img', Object.assign({ src: u, class: cls || '', draggable: 'false' }, props)); };
   HR.bgImage = (el, src) => { const u = HR.resolve(src); HR.preload(u); el.style.backgroundImage = `url("${u}")`; return el; };
 
+  /* ---------- sound cues ----------
+   * Templates (and the helpers below) register WHERE a sound belongs: HR.cue(kind, atSeconds, gain).
+   * kinds: tick · whoosh · chime · impact · riser  (files + base gains live in 13_Sound_Effects/sounds.json).
+   * tools/render.mjs reads the final list with window.__cues(), mixes a track and muxes it into the video. */
+  HR.cue = (kind, at, gain = 1) => { if (Number.isFinite(at)) HR.cues.push({ kind, at: Math.max(0, +at.toFixed(3)), gain }); };
+  const MIN_GAP = { tick: 0.3, whoosh: 0.6, chime: 1.0, impact: 0.5, riser: 2.0 };
+  /* thinning: per kind keep cues at least MIN_GAP apart (the louder one wins), drop anything outside the clip */
+  HR.soundCues = () => {
+    const out = [], last = {};
+    [...HR.cues].filter((c) => c.at < HR.duration - 0.05).sort((a, b) => a.at - b.at || b.gain - a.gain).forEach((c) => {
+      const p = last[c.kind];
+      if (p && c.at - p.at < (MIN_GAP[c.kind] ?? 0.3)) { if (c.gain > p.gain) { out[out.indexOf(p)] = c; last[c.kind] = c; } return; }
+      out.push(c); last[c.kind] = c;
+    });
+    return out.sort((a, b) => a.at - b.at);
+  };
+  window.__cues = () => HR.soundCues();
+
   /* ---------- animation primitives ---------- */
   HR.A = (el, frames, o = {}) => {
     const a = el.animate(frames, { duration: Math.max(1, (o.dur ?? 0.8) * 1000), delay: (o.at ?? 0) * 1000, easing: o.ease || E.out, fill: o.fill || 'both', iterations: 1 });
@@ -118,11 +136,11 @@
   };
   const A = HR.A;
   HR.fadeIn = (el, at = 0, dur = 0.8, o = {}) => A(el, [{ opacity: 0 }, { opacity: 1 }], Object.assign({ at, dur, ease: E.soft }, o));
-  HR.fadeUp = (el, at = 0, dur = 0.9, dy = 28, o = {}) => A(el, [{ opacity: 0, transform: `translateY(${dy}px)` }, { opacity: 1, transform: 'none' }], Object.assign({ at, dur }, o));
-  HR.fadeSide = (el, at = 0, dur = 0.9, dx = -40, o = {}) => A(el, [{ opacity: 0, transform: `translateX(${dx}px)` }, { opacity: 1, transform: 'none' }], Object.assign({ at, dur }, o));
-  HR.pop = (el, at = 0, dur = 0.7, o = {}) => A(el, [{ opacity: 0, transform: 'scale(.86)' }, { opacity: 1, transform: 'none' }], Object.assign({ at, dur }, o));
+  HR.fadeUp = (el, at = 0, dur = 0.9, dy = 28, o = {}) => (HR.cue('tick', at, 0.3), A(el, [{ opacity: 0, transform: `translateY(${dy}px)` }, { opacity: 1, transform: 'none' }], Object.assign({ at, dur }, o)));
+  HR.fadeSide = (el, at = 0, dur = 0.9, dx = -40, o = {}) => (HR.cue('tick', at, 0.3), A(el, [{ opacity: 0, transform: `translateX(${dx}px)` }, { opacity: 1, transform: 'none' }], Object.assign({ at, dur }, o)));
+  HR.pop = (el, at = 0, dur = 0.7, o = {}) => (HR.cue('tick', at, 0.4), A(el, [{ opacity: 0, transform: 'scale(.86)' }, { opacity: 1, transform: 'none' }], Object.assign({ at, dur }, o)));
   const INSET = { right: 'inset(0 100% 0 0)', left: 'inset(0 0 0 100%)', up: 'inset(100% 0 0 0)', down: 'inset(0 0 100% 0)' };
-  HR.mask = (el, at = 0, dur = 1, dir = 'right', o = {}) => A(el, [{ clipPath: INSET[dir] }, { clipPath: 'inset(0 0 0 0)' }], Object.assign({ at, dur, ease: E.io }, o));
+  HR.mask = (el, at = 0, dur = 1, dir = 'right', o = {}) => (dur >= 0.6 && HR.cue('whoosh', at, 0.5), A(el, [{ clipPath: INSET[dir] }, { clipPath: 'inset(0 0 0 0)' }], Object.assign({ at, dur, ease: E.io }, o)));
   HR.grow = (el, at = 0, dur = 0.9, axis = 'x', o = {}) => A(el, [{ transform: axis === 'x' ? 'scaleX(0)' : 'scaleY(0)' }, { transform: 'none' }], Object.assign({ at, dur, ease: E.io }, o));
   HR.exit = (el, at, dur = 0.5, o = {}) => A(el, [{ opacity: 1 }, { opacity: 0 }], Object.assign({ at, dur, ease: E.in, fill: 'forwards' }, o));
   /* slow camera move across the whole clip: from/to are {s,x,y} */
@@ -133,10 +151,10 @@
   /* stroke-draw for SVG shapes (give them pathLength="1") */
   HR.draw = (el, at = 0, dur = 1, o = {}) => { el.style.strokeDasharray = '1'; return A(el, [{ strokeDashoffset: 1, opacity: 0, offset: 0 }, { strokeDashoffset: 0.98, opacity: 1, offset: 0.02 }, { strokeDashoffset: 0, opacity: 1, offset: 1 }], Object.assign({ at, dur, ease: E.io }, o)); };
   /* minimal glitch: use sparingly, only when the moment is unstable/unsettling */
-  HR.glitch = (el, at, dur = 0.32) => A(el, [
+  HR.glitch = (el, at, dur = 0.32) => (HR.cue('impact', at, 0.5), A(el, [
     { transform: 'translateX(0)', opacity: 1, offset: 0 }, { transform: 'translateX(-9px)', opacity: .8, offset: .12 }, { transform: 'translateX(7px)', opacity: 1, offset: .24 },
     { transform: 'translateX(-4px)', opacity: .65, offset: .4 }, { transform: 'translateX(5px)', opacity: 1, offset: .6 }, { transform: 'translateX(0)', opacity: 1, offset: 1 }],
-    { at, dur, ease: E.lin, fill: 'none' });
+    { at, dur, ease: E.lin, fill: 'none' }));
 
   /* split text into words that mask-rise (mode 'rise') or fade (mode 'fade'). *word* => emphasis. \n => line break.
      returns the time at which the last word finishes. */
@@ -150,7 +168,7 @@
         seg.split(/(\s+)/).forEach((tok) => {
           if (!tok) return;
           if (!tok.trim()) { parent.append(document.createTextNode(' ')); return; }
-          const t0 = at + i * stagger; i++; end = Math.max(end, t0 + dur);
+          const t0 = at + i * stagger; if (i === 0) HR.cue('tick', t0, 0.6); else if (i % 4 === 0) HR.cue('tick', t0, 0.3); i++; end = Math.max(end, t0 + dur);
           if (mode === 'rise') {
             const wi = h('span', { class: 'wi' + (emph ? ' ' + emCls : ''), text: tok });
             parent.append(h('span', 'w', wi));
@@ -258,7 +276,7 @@
       await Promise.all([`900 40px ${fd}`, `700 40px ${fd}`, `italic 500 40px ${fd}`, `400 30px ${fb}`, `600 20px ${fb}`, `500 20px ${fb}`].map((f) => document.fonts.load(f, 'AaHani आ अनिमे ।')));
       await document.fonts.ready;
     } catch (e) {}
-    HR.anims.forEach((a) => a.cancel()); HR.anims = []; HR.loading = [];
+    HR.anims.forEach((a) => a.cancel()); HR.anims = []; HR.loading = []; HR.cues = [];
     st.replaceChildren();
     HR.duration = cfg.duration || T.duration;
     if (cfg.transparent != null) st.classList.toggle('transparent', !!cfg.transparent);
@@ -271,11 +289,12 @@
     }
     if (!T.ownBackground) HR.background(bg, cfg, T.background ? T.background(cfg) : {});
     T.build({ cfg, root, bg, dur: HR.duration, HR });
+    if (!T.noGlobalExit && cfg.exit !== false) HR.cue('whoosh', HR.duration - (cfg.exitDuration ?? 0.55), 0.25);
     if (!T.noGlobalExit && cfg.exit !== false) HR.exit(content, HR.duration - (cfg.exitDuration ?? 0.55), cfg.exitDuration ?? 0.55);
     await Promise.all(HR.loading);
     fit();
     HR.seek(Math.min(HR.t, HR.duration));
-    post({ type: 'hr:built', duration: HR.duration, aspect: HR.portrait ? '9:16' : '16:9', w: HR.W, h: HR.H });
+    post({ type: 'hr:built', duration: HR.duration, aspect: HR.portrait ? '9:16' : '16:9', w: HR.W, h: HR.H, cues: HR.soundCues() });
   }
   HR.rebuild = build;
 

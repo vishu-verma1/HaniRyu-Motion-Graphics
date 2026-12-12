@@ -107,6 +107,7 @@ HR.template({
 
     // ---- highlight: camera push, dim everything else, invert card, stamp + note
     if (hl && nodes[hl.id]) {
+      HR.cue('riser', Math.max(0, hlAt - 2.5), 0.6); HR.cue('impact', hlAt + 0.9, 0.9); HR.cue('chime', hlAt + 1.4, 0.4);
       const n = nodes[hl.id], dx = CX - n.x, dy = 470 - n.y, s = 1.32;
       board.style.transformOrigin = `${n.x}px ${n.y}px`;
       A(board, [{ transform: 'translate(0,0) scale(1)' }, { transform: `translate(${dx}px,${dy}px) scale(${s})` }], { at: hlAt, dur: 1.5, ease: ease.io });

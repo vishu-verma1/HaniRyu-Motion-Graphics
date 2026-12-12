@@ -1,0 +1,7 @@
+{
+  "tick":   { "file": "ui_tick.wav",      "gain": 0.55, "pitchVariation": 0.04, "pan": 0.25, "use": "list points, words, timeline events" },
+  "whoosh": { "file": "whoosh_soft.wav",  "gain": 0.60, "pitchVariation": 0.03, "pan": 0.0,  "use": "wipes, masks, curtains, exits" },
+  "chime":  { "file": "reveal_chime.wav", "gain": 0.60, "pitchVariation": 0.0,  "pan": 0.0,  "use": "reveals, 'subscribed', evidence zoom" },
+  "impact": { "file": "impact_low.wav",   "gain": 0.80, "pitchVariation": 0.0,  "pan": 0.0,  "use": "key evidence, key events, glitch" },
+  "riser":  { "file": "riser_dark.wav",   "gain": 0.50, "pitchVariation": 0.0,  "pan": 0.0,  "use": "build-up before a highlight" }
+}

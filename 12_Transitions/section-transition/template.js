@@ -17,6 +17,7 @@ HR.template({
   build({ cfg, root, dur }) {
     const { h, A, svg } = HR, ease = HR.ease;
     const IN = 0.85, OUT = 0.85, CX = HR.W / 2, CY = HR.H / 2;
+    HR.cue('whoosh', 0, 0.8); HR.cue('whoosh', dur - OUT, 0.8);
     const curtain = h('div', 'fill st-curtain');
     root.append(curtain);
     A(curtain, [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { at: 0, dur: IN, ease: ease.io });

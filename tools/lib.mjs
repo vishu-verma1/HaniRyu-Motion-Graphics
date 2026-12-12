@@ -5,10 +5,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const ROOT = fileURLToPath(new URL('../', import.meta.url));
 
-/** Library-wide defaults from settings.json (fps, aspect). CLI flags and a config file's own "fps"/"aspect" override them. */
+/** Library-wide defaults from settings.json (fps, aspect, sound). CLI flags and a config file's own "fps"/"aspect" override them. */
 export function loadSettings() {
-  const defaults = { fps: 60, aspect: '16:9' };
-  try { return { ...defaults, ...JSON.parse(fs.readFileSync(path.join(ROOT, 'settings.json'), 'utf8')) }; } catch { return defaults; }
+  const defaults = { fps: 60, aspect: '16:9', sound: { enabled: true, volume: 0, music: '', musicVolume: -22 } };
+  try { const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'settings.json'), 'utf8')); return { ...defaults, ...j, sound: { ...defaults.sound, ...(j.sound || {}) } }; } catch { return defaults; }
 }
 
 /** manifest.json is the single source of truth (manifest.js for the gallery is generated from it by make-manifest.mjs). */

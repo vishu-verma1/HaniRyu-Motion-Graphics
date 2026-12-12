@@ -55,7 +55,8 @@ HR.template({
         h('div', { class: 'display eb-n', text: String(i + 1).padStart(2, '0') }),
         h('div', null, key ? h('div', { class: 'micro eb-keylab', text: 'Key detail' }) : null, h('div', { class: 'eb-txt', text: p.text })));
       list.append(row); HR.fadeUp(row, times[i], 0.9, 20);
-      if (key) A(zoom, [{ transform: 'scale(1)' }, { transform: 'scale(1.22)' }], { at: times[i] + 0.3, dur: 1.6, ease: ease.io, fill: 'forwards' });
+      if (key) HR.cue('impact', times[i] + 0.3, 0.5);
+            if (key) A(zoom, [{ transform: 'scale(1)' }, { transform: 'scale(1.22)' }], { at: times[i] + 0.3, dur: 1.6, ease: ease.io, fill: 'forwards' });
     });
     HR.C.chrome(root, cfg, 'Breakdown');
   },

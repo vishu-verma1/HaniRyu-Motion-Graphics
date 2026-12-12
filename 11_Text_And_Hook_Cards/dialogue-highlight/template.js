@@ -25,6 +25,7 @@ HR.template({
   build({ cfg, root, dur }) {
     const { h, A } = HR, ease = HR.ease;
     root.append(h('div', 'fill scrim-c'));
+    HR.cue('impact', 0.4, 0.3);
     const top = h('div', 'dh-top', HR.C.tag('Dialogue', 'red'), cfg.paraphrased ? HR.C.tag('Paraphrased', 'gold dashed') : null, cfg.source ? h('span', { class: 'micro', text: cfg.source }) : null);
     root.append(top); HR.fadeSide(top, 0.3, 0.8, -20);
     const col = h('div', 'dh-col'); root.append(col);

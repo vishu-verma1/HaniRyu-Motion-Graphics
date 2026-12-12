@@ -11,3 +11,5 @@ Five simple effects **synthesised with ffmpeg** (no third-party audio, no licens
 | `reveal_chime.wav` | foreshadowing zoom, "Subscribed" click |
 
 Mix at −24 to −18 dB under narration. Replace with your own library if you prefer; regenerate these with the ffmpeg one-liners in `documentation/SOUND.md`.
+
+**These files are used automatically:** the renderer places them on the video from each template's sound cues (`sounds.json` maps cue kinds to files and base gains). See `documentation/SOUND.md`.

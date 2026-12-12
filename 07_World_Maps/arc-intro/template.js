@@ -26,6 +26,7 @@ HR.template({
   build({ cfg, root, dur }) {
     const { h, A } = HR, ease = HR.ease;
     root.append(h('div', 'fill scrim-b ai-scrim-b'), h('div', 'fill scrim-l ai-scrim-l'));
+    HR.cue('whoosh', 0.1, 0.6);
     const wrap = h('div', 'fill'); root.append(wrap);
     HR.drift(wrap, { x: 0 }, { x: HR.portrait ? 14 : 26 }); // counter-drift against the background push = parallax
     const L = h('div', 'ai-L'); wrap.append(L);

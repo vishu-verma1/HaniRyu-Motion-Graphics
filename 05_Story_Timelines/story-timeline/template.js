@@ -40,6 +40,7 @@ HR.template({
 
     ev.forEach((e, i) => {
       const x = xs[i], dir = i % 2 === 0 ? 'up' : 'down', T = times[i], key = !!e.key, M = key ? 38 : 24, k = key ? ' key' : '';
+      HR.cue(key ? 'impact' : 'tick', T, key ? 0.6 : 0.5);
       const mk = h('div', { class: 'tl-mk' + k, style: { left: x - M / 2 + 'px' } });
       root.append(mk); HR.pop(mk, T, 0.6);
       if (key) { const ring = h('div', { class: 'tl-ring', style: { left: x - 30 + 'px' } }); root.append(ring); A(ring, [{ opacity: 0.8, transform: 'scale(.7)' }, { opacity: 0, transform: 'scale(2.2)' }], { at: T + 0.15, dur: 1.2, ease: ease.out, fill: 'forwards' }); }

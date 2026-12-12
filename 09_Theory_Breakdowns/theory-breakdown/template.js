@@ -34,6 +34,7 @@ HR.template({
 
     // timing plan
     const tTheory = 1.4, tEv = tTheory + 2.8, tCo = tEv + 0.7 + ev.length * 1.0 + 0.4, tFin = Math.max(tCo + 0.7 + co.length * 1.0 + 0.6, dur - 4.8);
+    HR.cue('tick', tEv, 0.6); HR.cue('tick', tCo, 0.6); HR.cue('riser', Math.max(0, tFin - 2.5), 0.45); HR.cue('chime', tFin + 0.6, 0.7);
 
     // THEORY (left)
     const L = h('div', 'tb-L'); root.append(L);

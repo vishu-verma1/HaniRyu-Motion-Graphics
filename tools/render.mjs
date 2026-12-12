@@ -12,6 +12,9 @@
  *     --duration N             override length in seconds
  *     --jobs N                 parallel Chrome pages capturing frames (default: half your CPU cores, max 6)
  *     --fast                   capture JPEG instead of PNG for opaque exports — faster, visually lossless at q95
+ *     --sound / --no-sound     bake the template's sound cues into the video (default: settings.json → on; off for --transparent
+ *                              overlays unless you pass --sound). Also writes <name>.sfx.wav + <name>.cues.json for your editor.
+ *     --music file.mp3         optional music bed under the effects (looped, faded)   --music-db -22   --sound-db 0 (master)
  *     --still T                write a single PNG at time T seconds (to exports/previews)
  *     --contact                write a 6-frame contact sheet PNG (for review)
  *     --dir exports/final      output directory
@@ -21,6 +24,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
+import { mixCues, muxAudio } from './sound.mjs';
 import { ROOT, loadManifest, templateUrl, launchBrowser, makeOpt, loadSettings, loadTheme, listThemes, sizeFor } from './lib.mjs';
 
 const args = process.argv.slice(2);
@@ -44,6 +48,11 @@ override.aspect = aspect;
 const portrait = aspect === '9:16', size = sizeFor(aspect);
 const jobs = Math.max(1, +opt('jobs', Math.min(6, Math.max(1, Math.floor(os.cpus().length / 2)))));
 const jpeg = !!opt('fast', false) && !transparent;
+/* sound: CLI flag > config file "sound" (bool or object) > settings.json; transparent overlays default to silent */
+const sc = typeof override.sound === 'object' ? override.sound : override.sound === undefined ? {} : { enabled: !!override.sound };
+const sset = { ...settings.sound, ...sc };
+const soundOn = opt('no-sound', false) ? false : opt('sound', false) ? true : sc.enabled ?? (transparent ? false : sset.enabled);
+const musicFile = opt('music', sset.music) || null, musicDb = +opt('music-db', sset.musicVolume), soundDb = +opt('sound-db', sset.volume);
 const sub = transparent ? 'transparent' : 'final';
 const outDir = path.resolve(ROOT, opt('dir', fmt === 'still' || opt('still', null) || opt('contact', false) ? 'exports/previews' : 'exports/' + sub));
 fs.mkdirSync(outDir, { recursive: true });
@@ -104,6 +113,7 @@ for (const m of list) {
   const pool = await Promise.all(Array.from({ length: nPages }, () => openTemplate(m, cfg)));
   const page = pool[0];
   const dur = await page.evaluate('HR.duration'); const frames = Math.round(dur * fps);
+  const cues = await page.evaluate('window.__cues()');
   const base = (opt('out', null) && list.length === 1 ? opt('out') : m.id) + (portrait ? '_9x16' : '');
   if (stillT) { await page.evaluate((t) => __seek(t), +stillT); const f = path.join(outDir, `${base}_t${stillT}.png`); fs.writeFileSync(f, await page.screenshot({ type: 'png', omitBackground: transparent })); console.log('still ->', f); await closePool(); continue; }
   if (contact) {
@@ -132,8 +142,16 @@ for (const m of list) {
   };
   await captureFrames(pool, frames, sink, (n) => { if (n % 15 === 0) process.stdout.write(`\r${m.id}: frame ${n}/${frames} (${nPages} job${nPages > 1 ? 's' : ''})`); });
   if (ff) { ff.stdin.end(); await new Promise((r) => ff.on('close', r)); }
+  let audioNote = '';
+  if (soundOn && fmt !== 'png') {
+    const wav = path.join(outDir, `${base}.sfx.wav`), exactDur = frames / fps;
+    const mix = mixCues({ cues, duration: exactDur, out: wav, volumeDb: soundDb });
+    fs.writeFileSync(path.join(outDir, `${base}.cues.json`), JSON.stringify({ template: m.id, duration: dur, fps, cues }, null, 1));
+    muxAudio({ video: out, wav, music: musicFile, musicDb, duration: exactDur });
+    audioNote = ` + sound (${cues.length} cues${musicFile ? ' + music' : ''}, peak ${mix.peakDb} dBFS)`;
+  }
   const mb = fmt === 'png' ? '' : ` (${(fs.statSync(out).size / 1048576).toFixed(1)} MB)`;
-  console.log(`\r${m.id}: ${frames} frames @${fps}fps ${size.width}×${size.height} in ${((Date.now() - t0) / 1000).toFixed(1)}s with ${nPages} job${nPages > 1 ? 's' : ''} -> ${path.relative(ROOT, out)}${mb}`);
+  console.log(`\r${m.id}: ${frames} frames @${fps}fps ${size.width}×${size.height} in ${((Date.now() - t0) / 1000).toFixed(1)}s with ${nPages} job${nPages > 1 ? 's' : ''} -> ${path.relative(ROOT, out)}${mb}${audioNote}`);
   await closePool();
 }
 } catch (e) { console.error('\nrender failed:', e.message); await closeAll(); process.exit(1); }

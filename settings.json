@@ -1,4 +1,10 @@
 {
   "fps": 60,
-  "aspect": "16:9"
+  "aspect": "16:9",
+  "sound": {
+    "enabled": true,
+    "volume": 0,
+    "music": "",
+    "musicVolume": -22
+  }
 }

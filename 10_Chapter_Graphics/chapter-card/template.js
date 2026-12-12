@@ -23,6 +23,7 @@ HR.template({
   build({ cfg, root, dur }) {
     const { h, A } = HR, ease = HR.ease;
     root.append(h('div', 'fill scrim-l ch-scrim'));
+    HR.cue('whoosh', 0.2, 0.5);
     const tl = h('div', 'rule thin ch-rule-t'), bl = h('div', 'rule thin ch-rule-b');
     root.append(tl, bl); HR.grow(tl, 0.1, 1.4); HR.grow(bl, 0.1, 1.4);
     const num = h('div', 'ch-num'), nin = h('div', { class: 'display ch-num-in', text: cfg.number }); num.append(nin); root.append(num);
