@@ -1,5 +1,5 @@
 HR.template({
-  id: 'theory-breakdown', name: 'Theory Breakdown', category: 'Analysis', portrait: 'native', duration: 15,
+  id: 'theory-breakdown', name: 'Theory Breakdown', category: 'Analysis', ownStatus: true, portrait: 'native', duration: 15,
   description: 'Theory → supporting evidence → counterargument → final possibility. Permanently labelled as theory, never as canon.',
   defaults: {
     duration: 15,

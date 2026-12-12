@@ -35,6 +35,9 @@ export function findChrome() {
   return candidates.find((p) => p && fs.existsSync(p));
 }
 
+/** Safe areas (px) — keep text/key graphics inside. Vertical = YouTube Shorts / Reels / TikTok UI (title, buttons, caption) stays out of it. */
+export const SAFE = { landscape: { x0: 96, x1: 1824, y0: 54, y1: 1026 }, portrait: { x0: 65, x1: 1015, y0: 250, y1: 1555 } };
+
 /** Frame size for an aspect ratio string. */
 export function sizeFor(aspect) {
   return aspect === '9:16' ? { width: 1080, height: 1920 } : { width: 1920, height: 1080 };

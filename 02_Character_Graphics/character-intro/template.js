@@ -35,7 +35,7 @@ HR.template({
     const side = cfg.side === 'left' ? ' left' : '';
 
     // ghost lettering — editorial depth, never competes with the name
-    const ghost = h('div', { class: 'display ci-ghost' + side, text: (cfg.ghost || cfg.name.split(' ')[0] || '').toUpperCase() });
+    const ghost = h('div', { 'data-deco': '', class: 'display ci-ghost' + side, text: (cfg.ghost || cfg.name.split(' ')[0] || '').toUpperCase() });
     root.append(ghost); HR.fadeIn(ghost, 0.2, 2); HR.drift(ghost, { x: 0 }, { x: HR.portrait ? 0 : side ? -50 : 50 });
 
     // portrait

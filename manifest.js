@@ -149,5 +149,75 @@ window.HR_MANIFEST = [
   "duration": 20,
   "use": "Final 20 s: branding, subscribe reminder, and a slot for one related video.",
   "portrait": "native"
+ },
+ {
+  "n": 16,
+  "id": "source-panel",
+  "folder": "14_Source_Panels",
+  "name": "Source Panel Focus",
+  "category": "Evidence",
+  "duration": 12,
+  "use": "Show a manga panel or anime frame as evidence: crop, push in, highlight the detail, numbered callouts, chapter reference.",
+  "portrait": "native"
+ },
+ {
+  "n": 17,
+  "id": "thumb-hero",
+  "folder": "15_Thumbnails",
+  "name": "Thumbnail · Hero / Candid Moment",
+  "category": "Thumbnail",
+  "duration": 2,
+  "use": "One character, one idea, 2–4 words (Surrounded Hero / Candid Source Moment / Cinematic / Ultra-Minimal).",
+  "portrait": "fit"
+ },
+ {
+  "n": 18,
+  "id": "thumb-compare",
+  "folder": "15_Thumbnails",
+  "name": "Thumbnail · Comparison",
+  "category": "Thumbnail",
+  "duration": 2,
+  "use": "Two characters, abilities or forms split by a diagonal (power systems, \"who wins\", before/after).",
+  "portrait": "fit"
+ },
+ {
+  "n": 19,
+  "id": "thumb-collage",
+  "folder": "15_Thumbnails",
+  "name": "Thumbnail · Three-Panel Collage",
+  "category": "Thumbnail",
+  "duration": 2,
+  "use": "Three connected source moments showing a progression or reveal.",
+  "portrait": "fit"
+ },
+ {
+  "n": 20,
+  "id": "thumb-board",
+  "folder": "15_Thumbnails",
+  "name": "Thumbnail · Detective Board",
+  "category": "Thumbnail",
+  "duration": 2,
+  "use": "Pinned evidence + red string + a big ? (mysteries, foreshadowing).",
+  "portrait": "fit"
+ },
+ {
+  "n": 21,
+  "id": "thumb-diagram",
+  "folder": "15_Thumbnails",
+  "name": "Thumbnail · Whiteboard Diagram",
+  "category": "Thumbnail",
+  "duration": 2,
+  "use": "Tiny cause → effect diagram (power systems, theories, how it works).",
+  "portrait": "fit"
+ },
+ {
+  "n": 22,
+  "id": "thumb-text",
+  "folder": "15_Thumbnails",
+  "name": "Thumbnail · Prime Text",
+  "category": "Thumbnail",
+  "duration": 2,
+  "use": "A short phrase is the thumbnail (quick facts, strong claims).",
+  "portrait": "fit"
  }
 ];

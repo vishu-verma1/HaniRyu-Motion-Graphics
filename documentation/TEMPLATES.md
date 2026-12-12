@@ -22,6 +22,19 @@ Image paths are relative to the library root (`assets/…`), or an absolute path
 | 13 | `dialogue-highlight` | 11_Text_And_Hook_Cards | 8 s | Show an important line | quote (`*emphasis*`), speaker, role, source, paraphrased, image |
 | 14 | `takeaway-card` | 11_Text_And_Hook_Cards | 6 s | One conclusion | label, index, statement (`*emphasis*`), support |
 | 15 | `end-screen` | 11_Text_And_Hook_Cards | 20 s | Last 20 s of the video | headline, subline, handle, clickAt, relatedLabel, relatedTitle, slotImage |
+| 16 | `source-panel` | 14_Source_Panels | 12 s | Show a manga panel / anime frame as evidence | image, series, chapter, page, crop{x,y,w,h %}, pullBack, marks[≤5]{at,x,y,w,h (% of image),label,text,zoom}, status(canon) |
+| 17–22 | `thumb-hero` `thumb-compare` `thumb-collage` `thumb-board` `thumb-diagram` `thumb-text` | 15_Thumbnails | 2 s (still) | YouTube thumbnails (render with `--thumb`) | text (2–4 words, `*accent*`), tag, image(s) / nameA·nameB·vs / nodes[]{label,hl} |
+
+## Claim labels — Canon · Interpretation · Opinion · Theory
+Every template (except the two that draw their own) accepts three optional keys, also shown in the gallery form:
+`"status": "canon" | "interpretation" | "opinion" | "theory"` (default: none = the template looks as before), `"statusLabel": "…"` (custom text, e.g. Hinglish), `"statusPos": "tr" | "tl" | "br" | "bl"`.
+Colours follow the brand: canon = gold ✓, interpretation = white 👁, opinion = muted dashed, theory = red `?` "Not canon". In 9:16 the badge sits inside the safe area. Build your own with `HR.C.badge(kind)`. `source-panel` defaults to *canon*; `theory-breakdown` always shows its own theory badge.
+
+## Source panel — how to use it
+Use only art you own or are allowed to use. Put the panel in `assets/…` and set `image`. Marks are rectangles in **% of the image** (x, y = top-left): `zoom:true` pushes the camera onto it, otherwise it is only highlighted. Leave `at` blank to spread marks across the clip, or set seconds to sync with your narration. `crop` sets the opening view; `pullBack` returns to it at the end. `series`/`chapter`/`page` build the always-visible source line (Part 3 of the brief: verify them).
+
+## Thumbnails — rules baked in
+2–4 words (QA fails above 5), main text ≥ 64 px at 1920 (the templates use 110–250 px), nothing in the bottom-right corner where YouTube draws the duration badge, one focal point. Pick the format by topic: **hero** (character analysis, candid moment, minimal), **compare** (power systems), **collage** (progression/reveal), **board** (mysteries, foreshadowing), **diagram** (how an ability works, theories), **text** (quick facts). The text should add curiosity to the title, not repeat it. Use real panels/frames as images — never generated art presented as source material.
 
 ## Content-integrity notes
 * **Power comparison** never invents numbers: values are yours, `null` = *Unknown* (striped bar), numbers are hidden unless `showValues` is true, and a disclaimer line is shown. Use `tiers` for opinion-based rankings.
@@ -30,6 +43,6 @@ Image paths are relative to the library root (`assets/…`), or an absolute path
 * Sample data (`samples/*.json`) is fictional and labelled so; defaults are neutral placeholders.
 
 ## Writing a new template
-1. Copy any folder, rename it, add an entry to `manifest.js`, run `node tools/make-index.mjs`.
+1. Copy any folder, rename it, add an entry to `manifest.json`, run `npm run build`.
 2. In `template.js` call `HR.template({ id, name, defaults, fields, build })`. In `build({cfg, root, dur})` create elements with `HR.h`, animate with the helpers in `_engine/engine.js` (`fadeUp, mask, grow, draw, words, drift, exit`). Use `HR.sched(items, start, end)` to space sequential reveals.
 3. Re-run `node tools/qa.mjs` — it stress-tests with long Hindi text.

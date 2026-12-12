@@ -1,6 +1,6 @@
 # HaniRyu Motion Graphics Library
 
-Reusable anime-documentary motion graphics for **HaniRyu (@haniryuyt)** — 15 templates, one design system, a live gallery, and a one-command renderer, themeable colours/fonts and a 9:16 mode.
+Reusable anime-documentary motion graphics for **HaniRyu (@haniryuyt)** — 22 templates (15 motion graphics, a source-panel evidence template and 6 YouTube thumbnail formats), one design system, a live gallery, and a one-command renderer, themeable colours/fonts and a 9:16 mode.
 1920 × 1080 · 60 fps (set in settings.json) · editable text/images/colours/duration · MP4 with background or transparent WebM / ProRes 4444 overlays · Hindi, Hinglish and English.
 
 ## Start here
@@ -58,7 +58,7 @@ Fonts: *HR Display* = Playfair Display + Noto Serif Devanagari; *HR Body* = Inte
 Put files under `assets/` (e.g. `assets/ep12/frame.png`) and reference `assets/ep12/frame.png` in the config, or use *Upload* in the gallery. Only use artwork you own or have permission to use; the library ships neutral placeholders only.
 
 ## Quality control
-`node tools/qa.mjs` loads all 15 templates with defaults and with stress text (long Hindi + English) and checks console errors, text leaving the frame, 9:16 layouts and theme leaks (hard-coded colours). Last run: all passed. Contact sheets of every template are in `exports/previews/`.
+`node tools/qa.mjs` loads all 22 templates with defaults and with stress text (long Hindi + English) and checks console errors, text leaving the frame, 9:16 layouts, the vertical safe area (Shorts/Reels UI), theme leaks (hard-coded colours), sound cues and the thumbnail rules (≤ 5 words, readable size, clear of the duration badge). Last run: all passed. Contact sheets of every template are in `exports/previews/`.
 
 ## Known limitations
 * Logo is a working mark generated in code — swap `HR.C.emblem` for your official one.

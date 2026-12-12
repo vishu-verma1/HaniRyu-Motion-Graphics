@@ -31,6 +31,7 @@ Static styling goes in `_engine/templates.css` (class per element); inline style
 Set `"aspect": "9:16"` in the config, `--aspect 9:16` on the CLI, or *Format* in the gallery → 1080 × 1920.
 * **Native layouts (9):** character-intro, arc-intro, event-breakdown, theory-breakdown, chapter-card, section-transition, dialogue-highlight, takeaway-card, end-screen.
 * **Fitted (6):** story-timeline, relationship-map, power-comparison, mystery-board, foreshadowing, canon-vs-theory are built on landscape coordinates, so the 16:9 layout is scaled to the frame width and centred (background fills the rest; `"portraitAlign": "top"` pins it to the top). Readable for big titles, small for dense text — design a native layout before using them for Shorts.
+**Safe area (Shorts / Reels / TikTok):** text and logos stay inside x 65–1015, y 250–1555 (the app's title, buttons and caption cover the rest). All native layouts follow it; `node tools/qa.mjs --modes safe` fails if one doesn't, and the gallery's *Safe areas* box shows the covered zones in red for 9:16. The brand chrome (`HR.C.chrome`) moves to y ≈ 1500 in vertical.
 Add a native layout by setting `portrait: 'native'` in the template and adding `#stage.portrait .your-class{…}` rules.
 
 ## Faster renders

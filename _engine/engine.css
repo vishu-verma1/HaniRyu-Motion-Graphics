@@ -62,7 +62,16 @@ html.embed,html.render,body.embed,body.render{background:transparent}
 .tag.gold{border-color:var(--gold);color:var(--gold)}
 .tag.solid-red{background:var(--red);border-color:var(--red);color:var(--text)}
 .tag.solid-gold{background:var(--gold);border-color:var(--gold);color:var(--bg)}
+.tag.ink{border-color:var(--text);color:var(--text)}
 .tag.dashed{border-style:dashed}
+.tag.mute{border-color:var(--muted);color:var(--muted)}
+/* shared claim badge (cfg.status). 16:9 uses the action-safe margins; 9:16 sits inside the Shorts safe area */
+.status-badge{position:absolute;z-index:6;background:color-mix(in srgb,var(--bg) 82%,transparent)}
+.status-badge.pos-tr{right:96px;top:54px}.status-badge.pos-tl{left:96px;top:54px}.status-badge.pos-br{right:96px;bottom:54px}.status-badge.pos-bl{left:96px;bottom:54px}
+#stage.portrait .status-badge.pos-tr{right:70px;top:256px}#stage.portrait .status-badge.pos-tl{left:70px;top:256px}
+#stage.portrait .status-badge.pos-br{right:70px;bottom:372px}#stage.portrait .status-badge.pos-bl{left:70px;bottom:372px}
+#stage.portrait:not(.native) .status-badge.pos-tr{top:600px}#stage.portrait:not(.native) .status-badge.pos-tl{top:600px}
+#stage.portrait:not(.native) .status-badge.pos-br{bottom:630px}#stage.portrait:not(.native) .status-badge.pos-bl{bottom:630px}
 .tag svg{width:18px;height:18px;flex:none}
 .panel{background:var(--panel);border:1px solid var(--line)}
 .frame{position:absolute;overflow:hidden;background:var(--panel-2)}

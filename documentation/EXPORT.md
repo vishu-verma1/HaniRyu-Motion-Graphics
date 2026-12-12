@@ -14,6 +14,7 @@ node tools/render.mjs <template-id|all> [options]
 | PNG sequence with alpha | `… --transparent --format png` | `exports/transparent/<id>/<id>_0000.png …` |
 | One still frame | `… --still 5` | `exports/previews/<id>_t5.png` |
 | 6-frame contact sheet | `… --contact` | `exports/previews/<id>_contact.png` |
+| YouTube thumbnail | `node tools/render.mjs thumb-hero --config my.json --thumb` (or `thumbs --thumb` for all six) | `exports/thumbnails/<id>.jpg` — 1280×720, JPEG q92 (well under YouTube's 2 MB; `--format png` for PNG) |
 | Different length / fps | `… --duration 10 --fps 30` | all timings re-flow to the new duration |
 
 `--config my.json` holds only the fields you change (download it from the gallery's JSON tab). `--out name` sets the output name.

@@ -17,6 +17,8 @@
  *     --music file.mp3         optional music bed under the effects (looped, faded)   --music-db -22   --sound-db 0 (master)
  *     --still T                write a single PNG at time T seconds (to exports/previews)
  *     --contact                write a 6-frame contact sheet PNG (for review)
+ *     --thumb                  YouTube thumbnail: the finished frame as a 1280×720 JPEG (--format png for PNG) in exports/thumbnails.
+ *                              `render.mjs thumbs --thumb` renders every thumbnail template.
  *     --dir exports/final      output directory
  *     --list-themes            print the available themes and exit
  */
@@ -34,7 +36,7 @@ if (opt('list-themes', false)) { console.log(listThemes().join('\n')); process.e
 if (!target || target === '--help') { console.log(fs.readFileSync(new URL(import.meta.url), 'utf8').split('*/')[0]); process.exit(0); }
 
 const manifest = loadManifest();
-const fmt = opt('format', 'mp4');
+const thumb = !!opt('thumb', false), fmt = opt('format', thumb ? 'jpg' : 'mp4');
 const transparent = !!opt('transparent', false);
 const settings = loadSettings();
 const cfgFile = opt('config', null);
@@ -43,6 +45,7 @@ const fps = +opt('fps', override.fps ?? settings.fps); delete override.fps;
 if (opt('duration', null)) override.duration = +opt('duration');
 if (opt('theme', null)) override.theme = { ...loadTheme(opt('theme')), ...(typeof override.theme === 'object' ? override.theme : {}) };
 const aspect = opt('aspect', override.aspect || settings.aspect);
+if (thumb && aspect !== '16:9') { console.error('--thumb is 16:9 only'); process.exit(1); }
 if (!['16:9', '9:16'].includes(aspect)) { console.error('--aspect must be 16:9 or 9:16'); process.exit(1); }
 override.aspect = aspect;
 const portrait = aspect === '9:16', size = sizeFor(aspect);
@@ -54,10 +57,10 @@ const sset = { ...settings.sound, ...sc };
 const soundOn = opt('no-sound', false) ? false : opt('sound', false) ? true : sc.enabled ?? (transparent ? false : sset.enabled);
 const musicFile = opt('music', sset.music) || null, musicDb = +opt('music-db', sset.musicVolume), soundDb = +opt('sound-db', sset.volume);
 const sub = transparent ? 'transparent' : 'final';
-const outDir = path.resolve(ROOT, opt('dir', fmt === 'still' || opt('still', null) || opt('contact', false) ? 'exports/previews' : 'exports/' + sub));
+const outDir = path.resolve(ROOT, opt('dir', thumb ? 'exports/thumbnails' : fmt === 'still' || opt('still', null) || opt('contact', false) ? 'exports/previews' : 'exports/' + sub));
 fs.mkdirSync(outDir, { recursive: true });
 
-const list = target === 'all' ? manifest : manifest.filter((m) => m.id === target);
+const list = target === 'all' ? manifest : target === 'thumbs' ? manifest.filter((m) => m.category === 'Thumbnail') : manifest.filter((m) => m.id === target);
 if (!list.length) { console.error('Unknown template. Available:', manifest.map((m) => m.id).join(', ')); process.exit(1); }
 
 /* One Chrome process per capture worker: tabs of a single headless Chrome compete for "foreground", so parallel screenshots
@@ -66,7 +69,7 @@ const browsers = [];
 async function openTemplate(m, cfg) {
   const browser = await launchBrowser({ aspect }); browsers.push(browser);
   const page = await browser.newPage();
-  await page.setViewport({ ...size, deviceScaleFactor: 1 });
+  await page.setViewport({ ...size, deviceScaleFactor: thumb ? 2 / 3 : 1 }); // 1920×1080 design → 1280×720 thumbnail
   page.on('pageerror', (e) => console.error('  [page error]', e.message));
   page.on('console', (x) => { if (x.type() === 'error') console.error('  [console]', x.text()); });
   await page.evaluateOnNewDocument((o) => { window.HR_OVERRIDE = o; }, cfg);
@@ -108,6 +111,11 @@ for (const m of list) {
   const cfg = JSON.parse(JSON.stringify(override)); if (cfgFile && cfg.template && cfg.template !== m.id) continue;
   delete cfg.template;
   if (portrait && m.portrait !== 'native') console.log(`${m.id}: no native 9:16 layout — the 16:9 layout is fitted to the frame width (see documentation/EXPORT.md)`);
+  if (thumb) { // thumbnails: seek to the finished frame, export 1280×720
+    const pg = (await openTemplate(m, cfg)); const t = await pg.evaluate('HR.duration'); await pg.evaluate((x) => __seek(x), t);
+    const jp = fmt !== 'png', f = path.join(outDir, `${(opt('out', null) && list.length === 1 ? opt('out') : m.id)}.${jp ? 'jpg' : 'png'}`);
+    const buf = await pg.screenshot(jp ? { type: 'jpeg', quality: 92 } : { type: 'png' }); fs.writeFileSync(f, buf); console.log('thumbnail ->', f, `(1280×720, ${(buf.length / 1024).toFixed(0)} KB${buf.length > 2e6 ? ' — over YouTube\'s 2 MB limit, use jpg' : ''})`); await closePool(); continue;
+  }
   const stillT = opt('still', null), contact = opt('contact', false), single = !!stillT || contact;
   const nPages = single ? 1 : jobs;
   const pool = await Promise.all(Array.from({ length: nPages }, () => openTemplate(m, cfg)));

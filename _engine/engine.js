@@ -108,6 +108,8 @@
     return new URL(src, HR.base).href;
   };
   HR.preload = (src) => { const p = new Promise((res) => { const i = new Image(); i.onload = i.onerror = () => res(i); i.src = src; }); HR.loading.push(p); return p; };
+  /* natural size of an image (for layouts that must place things in image coordinates); falls back to 16:10 when unknown */
+  HR.imageSize = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res({ w: i.naturalWidth || 1600, h: i.naturalHeight || 1000 }); i.onerror = () => res({ w: 1600, h: 1000 }); i.src = HR.resolve(src); });
   HR.img = (src, cls, props) => { const u = HR.resolve(src); HR.preload(u); return h('img', Object.assign({ src: u, class: cls || '', draggable: 'false' }, props)); };
   HR.bgImage = (el, src) => { const u = HR.resolve(src); HR.preload(u); el.style.backgroundImage = `url("${u}")`; return el; };
 
@@ -247,6 +249,28 @@
     root.append(el); HR.fadeIn(el, 0.6, 1);
     return el;
   };
+  /* claim badge — keeps the four kinds of statement visibly apart (channel rule: Canon / Interpretation / Opinion / Theory).
+     Any template can show one with cfg.status; HR.C.badge(kind) builds it for custom layouts. */
+  HR.EPISTEMIC = {
+    canon: { label: 'Canon', cls: 'gold', icon: 'check' },                 // explicitly established by the source
+    interpretation: { label: 'Interpretation', cls: 'ink', icon: 'eye' },  // what the source may imply
+    opinion: { label: 'Opinion', cls: 'dashed mute', icon: 'dot' },             // the narrator's own view
+    theory: { label: 'Theory · Not canon', cls: 'red', icon: 'q' },        // possible, unconfirmed
+  };
+  C.badge = (kind, o = {}) => { const d = HR.EPISTEMIC[kind]; return d ? C.tag(o.label || d.label, `${d.cls} badge k-${kind}`, C.icon(d.icon)) : null; };
+  /* shared form fields every template gets in the gallery (templates may opt out with noStatus, or draw their own badge with ownStatus) */
+  HR.sharedFields = [
+    { key: 'status', label: 'Claim label (Canon · Interpretation · Opinion · Theory)', type: 'select', options: ['none', 'canon', 'interpretation', 'opinion', 'theory'] },
+    { key: 'statusLabel', label: 'Claim label text (optional, e.g. Hinglish)', type: 'text' },
+    { key: 'statusPos', label: 'Claim label position', type: 'select', options: ['tr', 'tl', 'br', 'bl'] },
+  ];
+  /* thumbnails: main text (auto-sized, 2–4 words, *word* = accent) and the small brand mark (kept clear of YouTube's duration badge, bottom-right) */
+  C.thumbText = (parent, text, o = {}) => {
+    const len = HR.text(text).replace(/[*\n]/g, '').length, size = o.size || (len <= 10 ? 250 : len <= 18 ? 205 : len <= 26 ? 170 : 145);
+    const el = h('div', { class: 'display th-text', 'data-main': '', style: { fontSize: size + 'px' } }); parent.append(el);
+    HR.words(el, text, { at: o.at ?? 0.15, stagger: 0.06, dur: 0.6 }); return el;
+  };
+  C.thumbMark = (root, cfg) => { if (cfg.branding === false) return null; const m = h('div', 'th-mark', C.logo({ size: 22, tagline: false })); root.append(m); HR.fadeIn(m, 0.4, 0.5); return m; };
   /* placeholder-aware avatar circle */
   C.avatar = (src, size, ring) => {
     const d = h('div', { class: 'avatar', style: { width: size + 'px', height: size + 'px', borderColor: ring || '' } });
@@ -267,7 +291,7 @@
     const cfg = (HR.cfg = HR.merge(HR.merge(T.defaults, window.HR_OVERRIDE), override));
     // aspect ratio: 16:9 (1920×1080) or 9:16 (1080×1920)
     HR.portrait = cfg.aspect === '9:16'; HR.W = HR.portrait ? 1080 : 1920; HR.H = HR.portrait ? 1920 : 1080;
-    st.classList.toggle('portrait', HR.portrait);
+    st.classList.toggle('portrait', HR.portrait); st.classList.toggle('thumb', T.category === 'Thumbnail');
     st.classList.toggle('native', HR.portrait && T.portrait === 'native'); // native = template has its own 9:16 layout
     // theme + fonts first, so any layout measured while building is final
     applyTheme(st, cfg.theme);
@@ -288,7 +312,11 @@
       root = h('div', { class: 'hr-design', style: { transform: `translate(0,${top}px) scale(${k})` } }); content.append(root);
     }
     if (!T.ownBackground) HR.background(bg, cfg, T.background ? T.background(cfg) : {});
-    T.build({ cfg, root, bg, dur: HR.duration, HR });
+    await T.build({ cfg, root, bg, dur: HR.duration, HR }); // build may be async (e.g. waits for an image's size)
+    const kind = cfg.status;
+    if (!T.ownStatus && !T.noStatus && kind && HR.EPISTEMIC[kind]) { // shared claim badge (see HR.EPISTEMIC)
+      const b = C.badge(kind, { label: cfg.statusLabel }); b.classList.add('status-badge', 'pos-' + (cfg.statusPos || 'tr')); content.append(b); HR.pop(b, 0.6, 0.6);
+    }
     if (!T.noGlobalExit && cfg.exit !== false) HR.cue('whoosh', HR.duration - (cfg.exitDuration ?? 0.55), 0.25);
     if (!T.noGlobalExit && cfg.exit !== false) HR.exit(content, HR.duration - (cfg.exitDuration ?? 0.55), cfg.exitDuration ?? 0.55);
     await Promise.all(HR.loading);
@@ -333,7 +361,7 @@
     fit();
     await build();
     const T = HR.tpl;
-    post({ type: 'hr:ready', meta: { id: T.id, name: T.name, category: T.category, description: T.description, duration: T.duration, portrait: T.portrait || 'fit', defaults: T.defaults, fields: T.fields, theme: HR.THEME } });
+    post({ type: 'hr:ready', meta: { id: T.id, name: T.name, category: T.category, description: T.description, duration: T.duration, portrait: T.portrait || 'fit', defaults: T.defaults, fields: T.noStatus || T.ownStatus ? T.fields : [...T.fields.filter((f) => !HR.sharedFields.some((x) => x.key === f.key)), ...HR.sharedFields], theme: HR.THEME } });
     window.__ready = true;
     if (HR.mode === 'view' || (HR.mode === 'embed' && params.get('autoplay') !== '0')) HR.play(0);
   };

@@ -26,6 +26,8 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0;height:100%;ove
 #frame iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0;background:transparent}
 #guides{position:absolute;inset:0;pointer-events:none;display:none}
 #guides i{position:absolute;border:1px dashed rgba(184,155,94,.7)}
+#guides .zone{border:0;background:rgba(200,35,44,.16)}
+#guides b{position:absolute;font:600 9px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:rgba(239,233,223,.8);padding:3px 6px;background:rgba(0,0,0,.45)}
 .bar{padding:12px 22px;border-top:1px solid var(--line);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .btn{background:var(--panel-2);border:1px solid var(--line-strong);padding:7px 14px;cursor:pointer}.btn:hover{border-color:var(--text)}.btn.red{background:var(--red);border-color:var(--red)}
 #scrub{flex:1;min-width:200px;accent-color:#c8232c}
@@ -71,7 +73,7 @@ label.chk{display:flex;gap:6px;align-items:center;color:var(--muted);cursor:poin
 <aside id="side"></aside>
 <main>
   <div class="top"><div><h1 id="tname">…</h1></div><p id="tdesc"></p><div class="tabs"><button class="tab on" data-v="single">Preview</button><button class="tab" data-v="grid">All templates</button></div></div>
-  <div id="stagewrap"><div id="frame"><iframe id="pv" title="preview"></iframe><div id="guides"><i style="inset:5% 5%"></i><i style="inset:10% 10%"></i></div></div></div>
+  <div id="stagewrap"><div id="frame"><iframe id="pv" title="preview"></iframe><div id="guides"></div></div></div>
   <div id="grid"></div>
   <div class="bar" id="bar">
     <button class="btn red" id="play">Pause</button><button class="btn" id="restart">⟲ Restart</button>
@@ -102,7 +104,12 @@ function applyGlobals(){if(Object.keys(G.theme).length)cfg.theme=clone(G.theme);
 function readGlobals(){G.theme=(cfg.theme&&typeof cfg.theme==='object')?clone(cfg.theme):{};G.aspect=cfg.aspect==='9:16'?'9:16':'16:9';$('#aspect').value=G.aspect;}
 const tplUrl=(m,q)=>`../${m.folder}/${m.id}/index.html?embed=1&${q||'autoplay=0'}`;
 function scaleFrames(){document.querySelectorAll('#frame iframe,.card iframe').forEach(f=>{const w=+f.dataset.w||1920;f.style.transform=`scale(${f.parentElement.clientWidth/w})`;});}
-function setGeo(w,h){pv.dataset.w=w;pv.dataset.h=h;pv.style.width=w+'px';pv.style.height=h+'px';$('#frame').classList.toggle('portrait',h>w);scaleFrames();requestAnimationFrame(()=>{scaleFrames();requestAnimationFrame(scaleFrames);});}
+/* Safe-area guides. 16:9: action-safe 5 % + title-safe 10 %. 9:16 (Shorts/Reels/TikTok): x 65–1015, y 250–1555 of 1080×1920 — the shaded red zones are covered by the platform UI. Keep in sync with SAFE in tools/lib.mjs */
+function drawGuides(w,h){const g=$('#guides'),P=(v,t)=>(v/t*100).toFixed(3)+'%';
+ if(h>w){const x0=65,x1=1015,y0=250,y1=1555;
+  g.innerHTML=`<i class="zone" style="left:0;right:0;top:0;height:${P(y0,h)}"></i><i class="zone" style="left:0;right:0;top:${P(y1,h)};bottom:0"></i><i class="zone" style="left:0;width:${P(x0,w)};top:${P(y0,h)};height:${P(y1-y0,h)}"></i><i class="zone" style="right:0;width:${P(w-x1,w)};top:${P(y0,h)};height:${P(y1-y0,h)}"></i><i style="left:${P(x0,w)};right:${P(w-x1,w)};top:${P(y0,h)};bottom:${P(h-y1,h)}"></i><b style="left:${P(x0,w)};top:${P(y0,h)}">Shorts safe area</b><b style="left:6px;top:6px">Platform UI</b><b style="left:6px;bottom:6px">Caption · buttons</b>`;}
+ else g.innerHTML='<i style="inset:5% 5%"></i><i style="inset:10% 10%"></i><b style="left:5%;top:5%">Action safe</b><b style="left:10%;top:10%">Title safe</b>';}
+function setGeo(w,h){drawGuides(w,h);pv.dataset.w=w;pv.dataset.h=h;pv.style.width=w+'px';pv.style.height=h+'px';$('#frame').classList.toggle('portrait',h>w);scaleFrames();requestAnimationFrame(()=>{scaleFrames();requestAnimationFrame(scaleFrames);});}
 addEventListener('resize',scaleFrames);
 // sidebar
 const cats=[...new Set(M.map(m=>m.category))];
