@@ -111,6 +111,12 @@
   /* natural size of an image (for layouts that must place things in image coordinates); falls back to 16:10 when unknown */
   HR.imageSize = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res({ w: i.naturalWidth || 1600, h: i.naturalHeight || 1000 }); i.onerror = () => res({ w: 1600, h: 1000 }); i.src = HR.resolve(src); });
   HR.img = (src, cls, props) => { const u = HR.resolve(src); HR.preload(u); return h('img', Object.assign({ src: u, class: cls || '', draggable: 'false' }, props)); };
+  /* blurred, dimmed, oversized copy of an image — fills whatever the sharp image does not cover (letterbox / pillarbox) */
+  HR.blurFill = (parent, src, o = {}) => {
+    const el = h('div', 'blur-fill'); HR.bgImage(el, src);
+    el.style.setProperty('--bf-blur', (o.blur ?? 36) + 'px'); el.style.setProperty('--bf-dim', o.dim ?? 0.55);
+    const ref = parent.querySelector(':scope > .bg-vignette'); if (ref) parent.insertBefore(el, ref); else parent.prepend(el); return el;
+  };
   HR.bgImage = (el, src) => { const u = HR.resolve(src); HR.preload(u); el.style.backgroundImage = `url("${u}")`; return el; };
 
   /* ---------- sound cues ----------

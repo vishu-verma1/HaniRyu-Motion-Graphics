@@ -22,7 +22,7 @@ Image paths are relative to the library root (`assets/…`), or an absolute path
 | 13 | `dialogue-highlight` | 11_Text_And_Hook_Cards | 8 s | Show an important line | quote (`*emphasis*`), speaker, role, source, paraphrased, image |
 | 14 | `takeaway-card` | 11_Text_And_Hook_Cards | 6 s | One conclusion | label, index, statement (`*emphasis*`), support |
 | 15 | `end-screen` | 11_Text_And_Hook_Cards | 20 s | Last 20 s of the video | headline, subline, handle, clickAt, relatedLabel, relatedTitle, slotImage |
-| 16 | `source-panel` | 14_Source_Panels | 12 s | Show a manga panel / anime frame as evidence | image, series, chapter, page, crop{x,y,w,h %}, pullBack, marks[≤5]{at,x,y,w,h (% of image),label,text,zoom}, status(canon) |
+| 16 | `source-panel` | 14_Source_Panels | 12 s | Show a manga panel / anime frame as evidence | image, series, chapter, page, crop{x,y,w,h %}, pullBack, blurFill, blurBackdrop, marks[≤5]{at,x,y,w,h (% of image),label,text,zoom}, status(canon) |
 | 17–22 | `thumb-hero` `thumb-compare` `thumb-collage` `thumb-board` `thumb-diagram` `thumb-text` | 15_Thumbnails | 2 s (still) | YouTube thumbnails (render with `--thumb`) | text (2–4 words, `*accent*`), tag, image(s) / nameA·nameB·vs / nodes[]{label,hl} |
 
 ## Extra sound cues on any template

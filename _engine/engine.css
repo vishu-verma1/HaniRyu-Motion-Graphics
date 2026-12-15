@@ -22,6 +22,7 @@ html.embed,html.render,body.embed,body.render{background:transparent}
 .hr-bg .bg-grid{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:96px 96px;opacity:.28;
   -webkit-mask-image:radial-gradient(ellipse at center,#000 20%,transparent 78%);mask-image:radial-gradient(ellipse at center,#000 20%,transparent 78%)}
 .hr-bg .bg-image{position:absolute;inset:0;background-size:cover;background-position:center}
+.blur-fill{position:absolute;inset:0;overflow:hidden;background-size:cover;background-position:center;filter:blur(var(--bf-blur,36px)) brightness(calc(1 - var(--bf-dim,.55)));transform:scale(1.25)}
 .hr-bg .bg-dim{position:absolute;inset:0;background:var(--bg)}
 .hr-bg .bg-vignette{background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.62) 100%)}
 .hr-bg .bg-grain{inset:-128px;background-image:url("../assets/textures/grain.svg");background-size:512px 512px;opacity:.07;mix-blend-mode:overlay}

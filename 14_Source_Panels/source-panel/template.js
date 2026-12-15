@@ -11,6 +11,8 @@ HR.template({
     page: 'p. 00',
     crop: { x: '', y: '', w: '', h: '' },
     pullBack: true,
+    blurFill: true,
+    blurBackdrop: true,
     marks: [
       { at: null, x: 14, y: 52, w: 26, h: 34, zoom: true, label: 'First detail', text: 'What the viewer should notice here, in one or two lines.' },
       { at: null, x: 56, y: 14, w: 20, h: 26, zoom: true, label: 'Second detail', text: 'Why it matters — or what it connects to.' },
@@ -28,6 +30,8 @@ HR.template({
     { key: 'page', label: 'Page / timestamp (source reference)', type: 'text' },
     { key: 'crop', label: 'Opening crop (% of the image, blank = whole panel)', type: 'object', item: [
       { key: 'x', label: 'X %', type: 'number' }, { key: 'y', label: 'Y %', type: 'number' }, { key: 'w', label: 'Width %', type: 'number' }, { key: 'h', label: 'Height %', type: 'number' }] },
+    { key: 'blurFill', label: 'Fill the empty part of the frame with a blurred copy of the panel', type: 'bool' },
+    { key: 'blurBackdrop', label: 'Use a blurred copy of the panel as the whole background', type: 'bool' },
     { key: 'pullBack', label: 'Pull back to the opening view at the end', type: 'bool' },
     { key: 'marks', label: 'Highlights & callouts (max 5, % of the image)', type: 'list', max: 5, item: [
       { key: 'at', label: 'At (s, blank = auto)', type: 'number', step: 0.5 }, { key: 'label', label: 'Callout title', type: 'text' }, { key: 'text', label: 'Callout text', type: 'textarea' },
@@ -42,6 +46,9 @@ HR.template({
 
     HR.C.header(root, cfg, { rule: false, size: HR.portrait ? 0 : 52 });
     const frame = h('div', 'frame sp-frame'); root.append(frame); HR.C.brackets(frame, 'gold'); HR.mask(frame, 0.3, 1.1, 'right');
+    const img0 = cfg.image || 'assets/placeholders/scene.svg';
+    if (cfg.blurFill !== false) HR.blurFill(frame, img0, { blur: 28, dim: 0.5 });
+    if (cfg.blurBackdrop !== false && HR.hosts && HR.hosts.bg) HR.blurFill(HR.hosts.bg, img0, { blur: 48, dim: 0.72 });
     const cam = h('div', 'sp-cam'), layer = h('div', 'sp-layer'); cam.append(layer); frame.append(cam);
     const FW = frame.offsetWidth, FH = frame.offsetHeight, s0 = Math.min(FW / size.w, FH / size.h), LW = size.w * s0, LH = size.h * s0, OX = (FW - LW) / 2, OY = (FH - LH) / 2;
     layer.style.cssText = `left:${OX}px;top:${OY}px;width:${LW}px;height:${LH}px`;

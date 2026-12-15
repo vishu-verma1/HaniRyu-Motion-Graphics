@@ -61,6 +61,9 @@ Every template must emit cues (automatic from helpers + explicit `HR.cue` for ke
 ## Logos & stings (logo-animation)
 Reveal 0.8–2.5 s, one technique, never skew/squash the emblem, always end on a clean static frame. The emblem is generated in `HR.C.emblem` (placeholder — swap for the official logo). A logo-sting template does not exist yet; build it as `12_Transitions/logo-sting` with `portrait: 'native'` and a `chime` cue on the lock-up.
 
+## Pictures that don't fill the frame
+No black bars. Anything shown smaller than the frame (manga page, panel, screenshot, narrow clip) sits on a blurred, dimmed, enlarged copy of itself: `HR.blurFill(parent, src, {blur, dim})` in templates (source-panel: `blurFill`, `blurBackdrop`, on by default) and `node tools/blurfill.mjs <file> [--aspect 9:16]` for clips cut into the timeline. Documented in `VIDEO_EDITING_SETUP.md` §7a.
+
 ## Backgrounds (motion-background)
 `HR.background` = base + glow + grid + vignette + grain; loops are slow (drift over the whole clip). Do not add particle/shader backgrounds without a reason; keep any new background ≤ 6 % motion and make it theme-aware (CSS variables).
 

@@ -168,6 +168,19 @@ Outputs go to `exports/final/` (opaque), `exports/transparent/`, `exports/previe
 - Claim badge: `"status": "canon" | "interpretation" | "opinion" | "theory"` (+ `statusLabel`, `statusPos`) — keeps canon and theory visibly apart.
 - VFX (off by default): `"vfxPreset": "impact"` and/or `"vfx": [{ "type": "slash", "at": 3.2 }]`. Types: `embers, dust, lightLeak, glow, burst, shockwave, slash, speedlines, arc`. See `documentation/VFX.md`.
 
+## 7a. Pictures / footage that do not fill the frame — blurred background (house rule)
+**Never leave black bars.** If a manga panel, page, screenshot or clip does not cover the whole frame (tall, narrow, small, or a different aspect), the empty area must show a **blurred, dimmed, enlarged copy of that same picture/footage**, with the sharp one centred on top.
+
+- **Inside a template:** `source-panel` does this by default — `"blurFill": true` (fills the empty part of the panel frame) and `"blurBackdrop": true` (the whole stage background becomes the blurred panel). Set either to `false` to turn it off. For a custom template use `HR.blurFill(parentEl, imageSrc, { blur: 36, dim: 0.55 })` (it sits under the sharp image; in `--transparent` renders the stage backdrop is dropped but the in-frame fill stays).
+- **For any image or video clip you cut into the timeline:**
+  ```bash
+  node tools/blurfill.mjs panel.png                                   # → exports/blurfill/panel.mp4 (1920×1080, 6 s still clip)
+  node tools/blurfill.mjs clip.mp4 --aspect 9:16 --keep-audio        # vertical, keeps the clip's sound
+  node tools/blurfill.mjs page.jpg out.mp4 --duration 10 --blur 50 --dim 0.5 --scale 0.92
+  ```
+  Options: `--aspect 16:9|9:16` · `--blur` (default 40) · `--dim` 0–0.95 (default 0.45) · `--scale` 0.3–1 (shrink the sharp layer so more blur shows) · `--fps` (default from `settings.json`) · `--duration` (images only) · `--keep-audio` (video only).
+- Only blur-fill material you own or are licensed to use — the blurred copy does not change who owns it (see the copyright notes in 7b).
+
 ## 7b. Sound effects, music and copyright
 ```bash
 node tools/make-sfx.mjs                                   # (re)generate the 19 built-in effects — original, byte-identical every run
@@ -204,7 +217,7 @@ Only download content you own or are licensed to use. Copyright, fair use and Yo
 
 1. Read `CLAUDE.md` and `.claude/skills/haniryu-motion/SKILL.md`.
 2. Get the script / narration and the user's own source images (`assets/…`; the library ships only neutral placeholders). Verify names, chapter/episode numbers and canon facts — never invent canon, dialogue or panels.
-3. Pick a template per beat; write one JSON config per clip; keep canon, interpretation, opinion and theory visibly separate (`status`).
+3. Any picture or clip that does not fill the frame gets the blurred-copy background (section 7a) — never black bars. Pick a template per beat; write one JSON config per clip; keep canon, interpretation, opinion and theory visibly separate (`status`).
 4. Sync times to the narration (`at` fields; whisper word timings if available). Add VFX sparingly — one "moment" effect per beat, nothing over a text-heavy beat.
 5. Preview in the gallery or with `--still` / `--contact` (also check `--aspect 9:16` for Shorts). **Look at the images.**
 6. `node tools/qa.mjs` must pass. Then render (`--jobs 4 --fast` for drafts; drop `--fast` for finals).

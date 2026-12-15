@@ -10,6 +10,7 @@ Anime-documentary motion graphics: HTML/CSS/JS templates driven by a seekable ti
 - `npm install` once · `npm run build` (manifest, index files, gallery data) · `node tools/qa.mjs` (all checks; `--cues`, `--shots`, `--only <id>`, `--modes …`)
 - `node tools/render.mjs thumbs --thumb` → 1280×720 thumbnails in `exports/thumbnails/`
 - `node tools/render.mjs <id|all> --config x.json [--theme name] [--aspect 9:16] [--jobs 4 --fast] [--still T | --contact] [--no-sound]`
+- Image/clip that doesn't fill the frame → blurred copy as background, never black bars: `node tools/blurfill.mjs <file> [--aspect 9:16]` (templates: `HR.blurFill`, source-panel does it by default).
 - Gallery: open `gallery/index.html` in Chrome (no server).
 
 ## Docs
