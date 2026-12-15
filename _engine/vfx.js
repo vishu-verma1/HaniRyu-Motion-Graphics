@@ -14,10 +14,10 @@
  *   lightLeak({at,dur,color,y})                         soft light sweeping by   (under)
  *   glow({at,dur,x,y,r,color})                          pulsing energy glow      (under)
  *   burst({at,x,y,count,speed,gravity,color})           impact sparks + flash    (over)    + impact cue
- *   shockwave({at,x,y,r,color,dur})                     expanding rings          (over)    + impact cue
- *   slash({at,x,y,x2,y2,curve,width,color})             anime sword slash        (over)    + whoosh cue
+ *   shockwave({at,x,y,r,color,dur})                     expanding rings          (over)    + boom cue
+ *   slash({at,x,y,x2,y2,curve,width,color})             anime sword slash        (over)    + slash cue
  *   speedlines({at,dur,mode:'radial'|'linear',x,y,angle,color})  manga focus / speed lines (over)
- *   arc({at,dur,x,y,x2,y2,amp,color})                   crackling energy arc     (over)    + tick cue
+ *   arc({at,dur,x,y,x2,y2,amp,color})                   crackling energy arc     (over)    + zap cue
  * Use from a template's build():  HR.vfx.burst({ at: 3.2, x: 50, y: 45 })   — or from any config: "vfx": [{ "type": "burst", "at": 3.2 }]
  * or "vfxPreset": "impact".  Sound: pass sound:false to silence an effect's automatic cue.                                            */
 (function () {
@@ -131,7 +131,7 @@
     add(o, 'over', d + 0.3, (c, t) => {
       const u = U(), x = px.x(o.x ?? 50), y = px.y(o.y ?? 50);
       [0, 0.14].forEach((delay, j) => { const tj = t - delay; if (tj < 0 || tj > d) return; const k = tj / d; c.strokeStyle = rgba(col, Math.pow(1 - k, 1.6) * pw * (j ? 0.6 : 1)); c.lineWidth = lerp(16, 2, k) * u; c.beginPath(); c.arc(x, y, px.w(o.r ?? 22) * easeOut(k), 0, TAU); c.stroke(); });
-    }, ['impact', 0, 0.4]);
+    }, ['boom', 0, 0.45]);
   };
   V.slash = (o = {}) => {
     const col = rgb(o.color || 'accent'), core = rgb(o.color2 || 'text'), pw = o.power ?? 1;
@@ -145,7 +145,7 @@
         L.push([p[0] + px_ * ww / 2, p[1] + py_ * ww / 2]); Rr.push([p[0] - px_ * ww / 2, p[1] - py_ * ww / 2]); Lc.push([p[0] + px_ * ww / 7, p[1] + py_ * ww / 7]); Rc.push([p[0] - px_ * ww / 7, p[1] - py_ * ww / 7]); }
       const poly = (a, b, fill) => { c.fillStyle = fill; c.beginPath(); a.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); b.slice().reverse().forEach((p) => c.lineTo(p[0], p[1])); c.closePath(); c.fill(); };
       poly(L, Rr, rgba(col, 0.85 * al)); poly(Lc, Rc, rgba(core, 0.95 * al));
-    }, ['whoosh', 0, 0.45]);
+    }, ['slash', 0, 0.6]);
   };
   V.speedlines = (o = {}) => {
     const col = rgb(o.color || 'text'), n = Math.round((o.count ?? 70) * (o.power ?? 1)), seed = o.seed ?? 8;
@@ -172,7 +172,7 @@
       const step = Math.floor(t * 18), SEG = 16, amp = (o.amp ?? 2.2) * HR.W / 100, flick = 0.6 + 0.4 * hash(seed, step, 99), E = env(t, d, 0.06, 0.25) * flick * pw, pts = [];
       for (let i = 0; i <= SEG; i++) { const s = i / SEG, off = (hash(seed, step, i) - 0.5) * 2 * amp * Math.sin(Math.PI * s); pts.push([lerp(A[0], B[0], s) + nx * off, lerp(A[1], B[1], s) + ny * off]); }
       [[16, col, 0.18], [6, col, 0.45], [2, core, 0.95]].forEach(([w, cl, a]) => { c.strokeStyle = rgba(cl, a * E); c.lineWidth = w * u; c.beginPath(); pts.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.stroke(); });
-    }, ['tick', 0, 0.4]);
+    }, ['zap', 0, 0.5]);
   };
 
   /* ================= presets & config ================= */

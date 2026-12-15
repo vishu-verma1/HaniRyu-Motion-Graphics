@@ -98,7 +98,7 @@ const pv=$('#pv'); let cur=null, meta=null, cfg={}, playing=true, dur=8, tnow=0,
 const clone=o=>JSON.parse(JSON.stringify(o));
 const TH=window.HR_THEMES||{};
 let cues=[],lastT=0;const SND=window.HR_SOUNDS||{};
-function playCues(a,b){for(const c of cues){if(c.at>a&&c.at<=b){const def=SND[c.kind];if(!def)continue;const au=new Audio('../13_Sound_Effects/'+def.file);au.volume=Math.min(1,(def.gain??1)*(c.gain??1));au.play().catch(()=>{});}}}
+function playCues(a,b){for(const c of cues){if(c.at>a&&c.at<=b){const def=SND[c.kind];if(!def)continue;const pool=def.pool||[def.file],au=new Audio('../13_Sound_Effects/'+pool[Math.round(c.at*100)%pool.length]);au.volume=Math.min(1,(def.gain??1)*(c.gain??1));au.play().catch(()=>{});}}}
 const G={theme:{},aspect:'16:9'}; // look & format apply to every template, so they survive switching templates
 function applyGlobals(){if(Object.keys(G.theme).length)cfg.theme=clone(G.theme);else delete cfg.theme;if(G.aspect==='9:16')cfg.aspect='9:16';else delete cfg.aspect;}
 function readGlobals(){G.theme=(cfg.theme&&typeof cfg.theme==='object')?clone(cfg.theme):{};G.aspect=cfg.aspect==='9:16'?'9:16':'16:9';$('#aspect').value=G.aspect;}

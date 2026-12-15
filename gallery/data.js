@@ -225,38 +225,167 @@ window.HR_THEMES = {
 };
 window.HR_SOUNDS = {
  "tick": {
-  "file": "ui_tick.wav",
-  "gain": 0.55,
+  "files": [
+   "ui_tick.wav",
+   "tick_wood.wav",
+   "tick_glass.wav"
+  ],
+  "weights": [
+   5,
+   2,
+   1
+  ],
+  "noRepeat": false,
+  "gain": 0.22,
   "pitchVariation": 0.04,
   "pan": 0.25,
-  "use": "list points, words, timeline events"
+  "use": "list points, words, timeline events",
+  "pool": [
+   "ui_tick.wav",
+   "tick_wood.wav",
+   "tick_glass.wav"
+  ]
  },
  "whoosh": {
-  "file": "whoosh_soft.wav",
-  "gain": 0.6,
+  "files": [
+   "whoosh_soft.wav",
+   "whoosh_air.wav",
+   "whoosh_low.wav"
+  ],
+  "weights": [
+   3,
+   2,
+   1
+  ],
+  "gain": 0.45,
   "pitchVariation": 0.03,
   "pan": 0,
-  "use": "wipes, masks, curtains, exits"
+  "use": "wipes, masks, curtains, exits, light leaks",
+  "pool": [
+   "whoosh_soft.wav",
+   "whoosh_air.wav",
+   "whoosh_low.wav"
+  ]
  },
  "chime": {
   "file": "reveal_chime.wav",
-  "gain": 0.6,
-  "pitchVariation": 0,
-  "pan": 0,
-  "use": "reveals, 'subscribed', evidence zoom"
- },
- "impact": {
-  "file": "impact_low.wav",
-  "gain": 0.8,
-  "pitchVariation": 0,
-  "pan": 0,
-  "use": "key evidence, key events, glitch"
- },
- "riser": {
-  "file": "riser_dark.wav",
   "gain": 0.5,
   "pitchVariation": 0,
   "pan": 0,
-  "use": "build-up before a highlight"
+  "use": "reveals, 'subscribed', evidence zoom",
+  "pool": [
+   "reveal_chime.wav"
+  ]
+ },
+ "impact": {
+  "files": [
+   "impact_low.wav",
+   "impact_thud.wav",
+   "impact_crack.wav"
+  ],
+  "weights": [
+   3,
+   2,
+   1
+  ],
+  "gain": 0.8,
+  "pitchVariation": 0,
+  "pan": 0,
+  "use": "key evidence, key events, glitch, VFX burst",
+  "pool": [
+   "impact_low.wav",
+   "impact_thud.wav",
+   "impact_crack.wav"
+  ]
+ },
+ "riser": {
+  "file": "riser_dark.wav",
+  "gain": 0.55,
+  "pitchVariation": 0,
+  "pan": 0,
+  "use": "build-up before a highlight",
+  "pool": [
+   "riser_dark.wav"
+  ]
+ },
+ "slash": {
+  "file": "slash_swish.wav",
+  "gain": 0.55,
+  "pitchVariation": 0.05,
+  "pan": 0.3,
+  "use": "sword / slash swish (VFX slash)",
+  "pool": [
+   "slash_swish.wav"
+  ]
+ },
+ "zap": {
+  "file": "zap_arc.wav",
+  "gain": 0.4,
+  "pitchVariation": 0.06,
+  "pan": 0.3,
+  "use": "electric crackle (VFX arc), power-ups",
+  "pool": [
+   "zap_arc.wav"
+  ]
+ },
+ "boom": {
+  "file": "boom_deep.wav",
+  "gain": 0.8,
+  "pitchVariation": 0,
+  "pan": 0,
+  "use": "deep boom: shockwaves, big reveals, scale",
+  "pool": [
+   "boom_deep.wav"
+  ]
+ },
+ "sparkle": {
+  "file": "sparkle.wav",
+  "gain": 0.35,
+  "pitchVariation": 0.05,
+  "pan": 0.3,
+  "use": "magic glints, small positive reveals",
+  "pool": [
+   "sparkle.wav"
+  ]
+ },
+ "heartbeat": {
+  "file": "heartbeat.wav",
+  "gain": 0.75,
+  "pitchVariation": 0,
+  "pan": 0,
+  "use": "fear / tension beats",
+  "pool": [
+   "heartbeat.wav"
+  ]
+ },
+ "stamp": {
+  "file": "stamp.wav",
+  "gain": 0.75,
+  "pitchVariation": 0.02,
+  "pan": 0,
+  "use": "evidence slam, verdict, 'confirmed' / 'not canon' stamps",
+  "pool": [
+   "stamp.wav"
+  ]
+ },
+ "page": {
+  "file": "page_turn.wav",
+  "gain": 0.45,
+  "pitchVariation": 0.04,
+  "pan": 0.15,
+  "use": "manga page / document turn",
+  "pool": [
+   "page_turn.wav"
+  ]
+ },
+ "drone": {
+  "file": "drone_dark.wav",
+  "gain": 0.3,
+  "pitchVariation": 0,
+  "pan": 0,
+  "use": "dark ambient bed under mystery sections (8 s)",
+  "pool": [
+   "drone_dark.wav"
+  ]
  }
 };

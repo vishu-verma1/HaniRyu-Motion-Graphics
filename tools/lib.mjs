@@ -7,7 +7,7 @@ export const ROOT = fileURLToPath(new URL('../', import.meta.url));
 
 /** Library-wide defaults from settings.json (fps, aspect, sound). CLI flags and a config file's own "fps"/"aspect" override them. */
 export function loadSettings() {
-  const defaults = { fps: 60, aspect: '16:9', sound: { enabled: true, volume: 0, music: '', musicVolume: -22 } };
+  const defaults = { fps: 60, aspect: '16:9', sound: { enabled: true, volume: 0, music: '', musicVolume: -22, library: 'prefer' } };
   try { const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'settings.json'), 'utf8')); return { ...defaults, ...j, sound: { ...defaults.sound, ...(j.sound || {}) } }; } catch { return defaults; }
 }
 

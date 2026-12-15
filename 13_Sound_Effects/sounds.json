@@ -1,7 +1,121 @@
 {
-  "tick":   { "file": "ui_tick.wav",      "gain": 0.55, "pitchVariation": 0.04, "pan": 0.25, "use": "list points, words, timeline events" },
-  "whoosh": { "file": "whoosh_soft.wav",  "gain": 0.60, "pitchVariation": 0.03, "pan": 0.0,  "use": "wipes, masks, curtains, exits" },
-  "chime":  { "file": "reveal_chime.wav", "gain": 0.60, "pitchVariation": 0.0,  "pan": 0.0,  "use": "reveals, 'subscribed', evidence zoom" },
-  "impact": { "file": "impact_low.wav",   "gain": 0.80, "pitchVariation": 0.0,  "pan": 0.0,  "use": "key evidence, key events, glitch" },
-  "riser":  { "file": "riser_dark.wav",   "gain": 0.50, "pitchVariation": 0.0,  "pan": 0.0,  "use": "build-up before a highlight" }
+ "tick": {
+  "files": [
+   "ui_tick.wav",
+   "tick_wood.wav",
+   "tick_glass.wav"
+  ],
+  "weights": [
+   5,
+   2,
+   1
+  ],
+  "noRepeat": false,
+  "gain": 0.22,
+  "pitchVariation": 0.04,
+  "pan": 0.25,
+  "use": "list points, words, timeline events"
+ },
+ "whoosh": {
+  "files": [
+   "whoosh_soft.wav",
+   "whoosh_air.wav",
+   "whoosh_low.wav"
+  ],
+  "weights": [
+   3,
+   2,
+   1
+  ],
+  "gain": 0.45,
+  "pitchVariation": 0.03,
+  "pan": 0.0,
+  "use": "wipes, masks, curtains, exits, light leaks"
+ },
+ "chime": {
+  "file": "reveal_chime.wav",
+  "gain": 0.5,
+  "pitchVariation": 0.0,
+  "pan": 0.0,
+  "use": "reveals, 'subscribed', evidence zoom"
+ },
+ "impact": {
+  "files": [
+   "impact_low.wav",
+   "impact_thud.wav",
+   "impact_crack.wav"
+  ],
+  "weights": [
+   3,
+   2,
+   1
+  ],
+  "gain": 0.8,
+  "pitchVariation": 0.0,
+  "pan": 0.0,
+  "use": "key evidence, key events, glitch, VFX burst"
+ },
+ "riser": {
+  "file": "riser_dark.wav",
+  "gain": 0.55,
+  "pitchVariation": 0.0,
+  "pan": 0.0,
+  "use": "build-up before a highlight"
+ },
+ "slash": {
+  "file": "slash_swish.wav",
+  "gain": 0.55,
+  "pitchVariation": 0.05,
+  "pan": 0.3,
+  "use": "sword / slash swish (VFX slash)"
+ },
+ "zap": {
+  "file": "zap_arc.wav",
+  "gain": 0.4,
+  "pitchVariation": 0.06,
+  "pan": 0.3,
+  "use": "electric crackle (VFX arc), power-ups"
+ },
+ "boom": {
+  "file": "boom_deep.wav",
+  "gain": 0.8,
+  "pitchVariation": 0.0,
+  "pan": 0.0,
+  "use": "deep boom: shockwaves, big reveals, scale"
+ },
+ "sparkle": {
+  "file": "sparkle.wav",
+  "gain": 0.35,
+  "pitchVariation": 0.05,
+  "pan": 0.3,
+  "use": "magic glints, small positive reveals"
+ },
+ "heartbeat": {
+  "file": "heartbeat.wav",
+  "gain": 0.75,
+  "pitchVariation": 0.0,
+  "pan": 0.0,
+  "use": "fear / tension beats"
+ },
+ "stamp": {
+  "file": "stamp.wav",
+  "gain": 0.75,
+  "pitchVariation": 0.02,
+  "pan": 0.0,
+  "use": "evidence slam, verdict, 'confirmed' / 'not canon' stamps"
+ },
+ "page": {
+  "file": "page_turn.wav",
+  "gain": 0.45,
+  "pitchVariation": 0.04,
+  "pan": 0.15,
+  "use": "manga page / document turn"
+ },
+ "drone": {
+  "file": "drone_dark.wav",
+  "gain": 0.3,
+  "pitchVariation": 0.0,
+  "pan": 0.0,
+  "use": "dark ambient bed under mystery sections (8 s)"
+ }
 }

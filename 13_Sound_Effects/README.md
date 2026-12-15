@@ -1,15 +1,16 @@
 # Sound effects
 
-Five simple effects **synthesised with ffmpeg** (no third-party audio, no licensing issues). They are placeholders-with-purpose: subtle, dark, low in the mix.
+19 effects, all **synthesised from maths + ffmpeg** (`node tools/make-sfx.mjs`) — no recordings, no third-party audio, nothing to license. Peak-normalised to −3 dBFS, mono 48 kHz WAV. `sounds.json` maps cue kinds to files (with variants), base gain, pitch variation and pan; `sources.json` is the **licence register** (one record per file). Details: `documentation/SOUND.md`.
 
-| File | Use with |
+| Kind | Files |
 |---|---|
-| `whoosh_soft.wav` | chapter card / section transition wipe |
-| `impact_low.wav` | key-evidence highlight, key takeaway landing |
-| `ui_tick.wav` | timeline events, list points appearing |
-| `riser_dark.wav` | build-up before a reveal (3 s) |
-| `reveal_chime.wav` | foreshadowing zoom, "Subscribed" click |
+| tick | `ui_tick`, `tick_wood`, `tick_glass` |
+| whoosh | `whoosh_soft`, `whoosh_air`, `whoosh_low` |
+| chime | `reveal_chime` |
+| impact | `impact_low`, `impact_thud`, `impact_crack` |
+| riser | `riser_dark` |
+| slash · zap · boom | `slash_swish`, `zap_arc`, `boom_deep` |
+| sparkle · heartbeat · stamp · page | `sparkle`, `heartbeat`, `stamp`, `page_turn` |
+| drone | `drone_dark` (8 s ambient bed) |
 
-Mix at −24 to −18 dB under narration. Replace with your own library if you prefer; regenerate these with the ffmpeg one-liners in `documentation/SOUND.md`.
-
-**These files are used automatically:** the renderer places them on the video from each template's sound cues (`sounds.json` maps cue kinds to files and base gains). See `documentation/SOUND.md`.
+**Adding real recordings:** `node tools/sound.mjs --import file.mp3 --kind impact --license CC0 --source <url> --author "<name>"` → `library/<kind>/` + a record in `sources.json`. Files without a record fail `node tools/qa.mjs`. Only import sounds whose licence you can prove; never rip sounds from anime, games or other videos. Before publishing: `node tools/sound.mjs --check` and `--credits`.

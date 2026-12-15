@@ -5,6 +5,7 @@
     "enabled": true,
     "volume": 0,
     "music": "",
-    "musicVolume": -22
+    "musicVolume": -22,
+    "library": "prefer"
   }
 }

@@ -115,10 +115,11 @@
 
   /* ---------- sound cues ----------
    * Templates (and the helpers below) register WHERE a sound belongs: HR.cue(kind, atSeconds, gain).
-   * kinds: tick · whoosh · chime · impact · riser  (files + base gains live in 13_Sound_Effects/sounds.json).
+   * kinds: tick whoosh chime impact riser slash zap boom sparkle heartbeat stamp page drone  (files + base gains live in 13_Sound_Effects/sounds.json).
    * tools/render.mjs reads the final list with window.__cues(), mixes a track and muxes it into the video. */
   HR.cue = (kind, at, gain = 1) => { if (Number.isFinite(at)) HR.cues.push({ kind, at: Math.max(0, +at.toFixed(3)), gain }); };
-  const MIN_GAP = { tick: 0.3, whoosh: 0.6, chime: 1.0, impact: 0.5, riser: 2.0 };
+  const MIN_GAP = { tick: 0.3, whoosh: 0.6, chime: 1.0, impact: 0.5, riser: 2.0, slash: 0.5, zap: 0.3, boom: 1.5, sparkle: 0.5, heartbeat: 1.0, stamp: 0.6, page: 0.6, drone: 8 };
+  HR.SFX_KINDS = ['tick', 'whoosh', 'chime', 'impact', 'riser', 'slash', 'zap', 'boom', 'sparkle', 'heartbeat', 'stamp', 'page', 'drone'];
   /* thinning: per kind keep cues at least MIN_GAP apart (the louder one wins), drop anything outside the clip */
   HR.soundCues = () => {
     const out = [], last = {};
@@ -268,6 +269,9 @@
       { key: 'r', label: 'Size % (glow / shockwave)', type: 'number' }, { key: 'power', label: 'Power (1 = normal)', type: 'number', step: 0.1 },
       { key: 'color', label: 'Colour', type: 'select', options: ['default', 'accent', 'accent2', 'text'] }] },
   ];
+  HR.sfxFields = [{ key: 'sfx', label: 'Extra sound cues (kind at a time; see 13_Sound_Effects/sounds.json)', type: 'list', max: 12, item: [
+    { key: 'kind', label: 'Sound', type: 'select', options: ['tick', 'whoosh', 'chime', 'impact', 'riser', 'slash', 'zap', 'boom', 'sparkle', 'heartbeat', 'stamp', 'page', 'drone'] },
+    { key: 'at', label: 'At (s)', type: 'number', step: 0.1 }, { key: 'gain', label: 'Gain (1 = normal)', type: 'number', step: 0.1 }] }];
   HR.sharedFields = [
     { key: 'status', label: 'Claim label (Canon · Interpretation · Opinion · Theory)', type: 'select', options: ['none', 'canon', 'interpretation', 'opinion', 'theory'] },
     { key: 'statusLabel', label: 'Claim label text (optional, e.g. Hinglish)', type: 'text' },
@@ -324,6 +328,7 @@
     if (!T.ownBackground) HR.background(bg, cfg, T.background ? T.background(cfg) : {});
     await T.build({ cfg, root, bg, dur: HR.duration, HR }); // build may be async (e.g. waits for an image's size)
     if (!T.noVfx && HR.vfx && (cfg.vfx || cfg.vfxPreset)) HR.vfx.apply(cfg); // optional VFX layer (off unless the config asks for it)
+    if (Array.isArray(cfg.sfx)) cfg.sfx.forEach((s) => { if (s && HR.SFX_KINDS.includes(s.kind)) HR.cue(s.kind, +s.at || 0, s.gain === '' || s.gain == null ? 1 : +s.gain); }); // your own sound cues, e.g. { kind: 'heartbeat', at: 6.2 }
     const kind = cfg.status;
     if (!T.ownStatus && !T.noStatus && kind && HR.EPISTEMIC[kind]) { // shared claim badge (see HR.EPISTEMIC)
       const b = C.badge(kind, { label: cfg.statusLabel }); b.classList.add('status-badge', 'pos-' + (cfg.statusPos || 'tr')); content.append(b); HR.pop(b, 0.6, 0.6);
@@ -372,7 +377,7 @@
     fit();
     await build();
     const T = HR.tpl;
-    post({ type: 'hr:ready', meta: { id: T.id, name: T.name, category: T.category, description: T.description, duration: T.duration, portrait: T.portrait || 'fit', defaults: T.defaults, fields: (() => { const extra = [...(T.noVfx ? [] : HR.vfxFields), ...(T.noStatus || T.ownStatus ? [] : HR.sharedFields)]; return [...T.fields.filter((f) => !extra.some((x) => x.key === f.key)), ...extra]; })(), theme: HR.THEME } });
+    post({ type: 'hr:ready', meta: { id: T.id, name: T.name, category: T.category, description: T.description, duration: T.duration, portrait: T.portrait || 'fit', defaults: T.defaults, fields: (() => { const extra = [...(T.noVfx ? [] : HR.vfxFields), ...(T.category === 'Thumbnail' ? [] : HR.sfxFields), ...(T.noStatus || T.ownStatus ? [] : HR.sharedFields)]; return [...T.fields.filter((f) => !extra.some((x) => x.key === f.key)), ...extra]; })(), theme: HR.THEME } });
     window.__ready = true;
     if (HR.mode === 'view' || (HR.mode === 'embed' && params.get('autoplay') !== '0')) HR.play(0);
   };

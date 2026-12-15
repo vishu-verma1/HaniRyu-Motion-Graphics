@@ -21,10 +21,10 @@ Coordinates are **% of the frame** (x 0 = left, y 0 = top, so the same numbers w
 | `lightLeak` | soft light sweeping across | y, color, color2 | under · whoosh |
 | `glow` | pulsing energy glow | x, y, r | under |
 | `burst` | impact sparks + flash | x, y, count, speed, gravity | over · impact |
-| `shockwave` | expanding rings | x, y, r | over · impact |
-| `slash` | anime sword slash | x, y → x2, y2, curve, width | over · whoosh |
+| `shockwave` | expanding rings | x, y, r | over · boom |
+| `slash` | anime sword slash | x, y → x2, y2, curve, width | over · slash |
 | `speedlines` | manga focus / speed lines | mode `radial`/`linear`, x, y, angle, inner | over |
-| `arc` | crackling energy arc | x, y → x2, y2, amp | over · tick |
+| `arc` | crackling energy arc | x, y → x2, y2, amp | over · zap |
 
 **Presets:** `ember-drift` (embers + light leak — atmosphere), `dust-motes`, `impact` (burst + shockwave + speed lines at 30 % of the clip), `power-surge` (glow + two arcs + embers), `mystery` (dust + slow gold light leak), `slash-reveal` (slash + burst).
 

@@ -49,7 +49,7 @@ The venv lives at `tools/.venv/` (git-ignored). Use its interpreter directly: `t
 |---|---|---|
 | Fonts: Playfair Display, Inter, Noto Serif/Sans Devanagari | `01_Brand_Identity/Fonts/` | SIL OFL (licence files included); Devanagari covers Hindi on screen |
 | Engine, templates, VFX | `_engine/` (`engine.js`, `vfx.js`, `engine.css`, `templates.css`) | |
-| Sound effects (5 synthesised placeholders) | `13_Sound_Effects/` | tick, whoosh, chime, impact, riser — replace with your own for the final channel sound |
+| Sound effects (19 synthesised, original) + licence register | `13_Sound_Effects/` | 13 cue kinds with variants; regenerate with `node tools/make-sfx.mjs`; real recordings only through `node tools/sound.mjs --import` (records licence in `sources.json`) |
 | Themes | `themes/` | `haniryu` (default), `cyan-noir`, `violet-dusk`, `ember-sans` |
 | Renderer, QA, sound mixer, gallery builder | `tools/` | `render.mjs`, `qa.mjs`, `sound.mjs`, `lib.mjs`, `make-*.mjs`, `build-gallery-data.mjs` |
 | Gallery (live preview + form that writes the JSON) | `gallery/index.html` | open in Chrome, no server |
@@ -126,7 +126,7 @@ node tools/qa.mjs                      # every template, all modes — must end 
 node tools/render.mjs chapter-card --still 2    # writes exports/previews/chapter-card_t2.png — open it and look
 node tools/render.mjs chapter-card --no-sound   # a short MP4 in exports/final/
 ```
-`qa.mjs` takes a few minutes. It covers: page errors, text leaving the frame, 9:16 safe area, theme leaks (hard-coded colours), sound cues, thumbnail rules, VFX determinism. Useful flags: `--only <template-id>`, `--modes default,stress,portrait,safe,theme,vfx`, `--cues`, `--shots`.
+`qa.mjs` takes a few minutes. It covers: page errors, text leaving the frame, 9:16 safe area, theme leaks (hard-coded colours), sound cues, the sound set and its licence records, thumbnail rules, VFX determinism. Useful flags: `--only <template-id>`, `--modes default,stress,portrait,safe,theme,vfx,sfx`, `--cues`, `--shots`.
 
 ---
 
@@ -168,6 +168,15 @@ Outputs go to `exports/final/` (opaque), `exports/transparent/`, `exports/previe
 - Claim badge: `"status": "canon" | "interpretation" | "opinion" | "theory"` (+ `statusLabel`, `statusPos`) — keeps canon and theory visibly apart.
 - VFX (off by default): `"vfxPreset": "impact"` and/or `"vfx": [{ "type": "slash", "at": 3.2 }]`. Types: `embers, dust, lightLeak, glow, burst, shockwave, slash, speedlines, arc`. See `documentation/VFX.md`.
 
+## 7b. Sound effects, music and copyright
+```bash
+node tools/make-sfx.mjs                                   # (re)generate the 19 built-in effects — original, byte-identical every run
+node tools/sound.mjs --import hit.mp3 --kind impact --license CC0 --source "<page url>" --author "<name>"   # add a REAL effect + licence record
+node tools/sound.mjs --check                              # levels + every file has a licence record (also: node tools/qa.mjs --modes sfx)
+node tools/sound.mjs --credits                            # attribution lines for the video description + licence list
+```
+Extra sound cues on any template: `"sfx": [{ "kind": "heartbeat", "at": 6.2 }]` (kinds: tick whoosh chime impact riser slash zap boom sparkle heartbeat stamp page drone). Allowed licences for imports: CC0, Public Domain, Own work, YouTube Audio Library, CC-BY, Paid license — never rip sound from anime/games/other videos, and keep the licence page as proof. **No setup can guarantee a video will never get a claim**; this one removes the usual causes and keeps the evidence. Music is the biggest risk and is not bundled. Details: `documentation/SOUND.md`.
+
 ## 8. Transcription & download helpers (optional tools)
 
 > A `tools/transcribe.mjs` wrapper is **not written yet**. The snippet below uses the installed library directly and has **not been tested here with a real model** (no model is downloaded yet). Ask the user before the first run: it downloads the model (`small` ≈ 480 MB; Hindi may need `medium` ≈ 1.5 GB; Hinglish in Latin script can come back in Devanagari and need manual fixes).
@@ -205,7 +214,7 @@ Only download content you own or are licensed to use. Copyright, fair use and Yo
 ## 10. Known limitations
 
 - 6 templates (`story-timeline`, `relationship-map`, `power-comparison`, `mystery-board`, `foreshadowing`, `canon-vs-theory`) have no native 9:16 layout — they are letterboxed.
-- The five sound effects are synthesised placeholders; the logo is generated in code (`HR.C.emblem`) — swap for the real one.
+- The sound effects are synthesised (clean but not recorded-quality); add real ones via `--import` if you want. The logo is generated in code (`HR.C.emblem`) — swap for the real one.
 - MP4 cannot hold alpha; WebM alpha does not import into Premiere/Final Cut (use ProRes 4444 `.mov` there).
 - Existing videos in `exports/final` (if any) predate the 60 fps / sound defaults.
 - Whisper: CPU only tested as far as import; GPU path and Hindi accuracy untested.
