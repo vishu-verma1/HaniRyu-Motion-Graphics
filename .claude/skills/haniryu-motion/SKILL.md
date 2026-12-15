@@ -1,7 +1,7 @@
 ---
 name: haniryu-motion
 description: Use for ANY work on this HaniRyu motion-graphics library — creating or editing a template, theme, 9:16 layout, sound cues, renderer or QA. Maps the generic motion skills (animation-principles, shot-composition, color-motion, motion-art-direction, beat-sync-editing, logo-animation, motion-background) onto this repo's engine and sets the house rules that win when they disagree.
-version: 1.1.0
+version: 1.2.0
 ---
 
 # HaniRyu motion library — house rules
@@ -41,6 +41,9 @@ Dark charcoal + warm white + cinematic red (tension/theory) + muted gold (eviden
 - Hierarchy: size > contrast > colour > position. One focal point per frame; ≥ 2 s of stillness at the end (see `documentation/ANIMATION_GUIDELINES.md`).
 - 10 templates have native 9:16 (`portrait: 'native'`; the 9 originals + `source-panel`), 6 are fitted letterbox, the 6 thumbnails are 16:9 only. New templates should ship a native 9:16 layout (`#stage.portrait …` rules) from day one.
 
+## VFX (`_engine/vfx.js`, `documentation/VFX.md`)
+Nine effects (embers, dust, lightLeak, glow, burst, shockwave, slash, speedlines, arc) for any template via `vfxPreset` / `vfx[]` or `HR.vfx.*`. They are pure functions of `t` + a seed — **never** use `Math.random`, `Date`, `performance.now` or per-frame state in an effect (`node tools/qa.mjs --modes vfx` fails). Positions are % of the frame so 16:9 and 9:16 agree; colours come from the theme. House style: one moment-effect per narration beat, ambient effects at low power, nothing over a text-heavy beat, effect type matches the story beat (slash/burst = hit or reveal, arc/glow = power-up, dust/mystery = unanswered question, embers = loss/aftermath). VFX stay **off by default**: default renders must not change.
+
 ## Channel rules the library enforces (see the master brief)
 - **Canon / Interpretation / Opinion / Theory stay visibly apart.** Any template takes `"status": "canon|interpretation|opinion|theory"` (+ optional `statusLabel` in Hinglish, `statusPos`) and shows the shared badge; `HR.C.badge(kind)` for custom layouts. Theory is always red + dashed-feeling + "Not canon" wording; canon is gold + ✓. `theory-breakdown` draws its own permanent theory badge.
 - **Evidence is shown, not invented.** `source-panel` puts the user's own panel/frame on screen with crop, push-in, spotlight and numbered callouts plus an always-visible *series · chapter · page* reference. Never generate art and present it as a source panel.
@@ -61,7 +64,7 @@ Reveal 0.8–2.5 s, one technique, never skew/squash the emblem, always end on a
 ## Definition of done for any template change
 1. No hard-coded colours/fonts; static styles in CSS classes.
 2. `npm run build` if `manifest.json` changed.
-3. `node tools/qa.mjs` passes (default, stress, portrait, **safe area**, **theme-leak**, sound cues; thumbnails: their own text rules).
+3. `node tools/qa.mjs` passes (default, stress, portrait, **safe area**, **theme-leak**, sound cues, **vfx determinism**; thumbnails: their own text rules).
 4. Look at it: `node tools/render.mjs <id> --contact` and `--aspect 9:16 --contact` — check for collisions, clipping, holds, text under the safe areas.
 5. Default (no theme) output must not change unless that is the intent — compare stills before/after.
 6. Update `documentation/` when a flag, key or behaviour changes.

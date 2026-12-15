@@ -10,6 +10,7 @@ for (const t of manifest) {
 <link rel="stylesheet" href="../../_engine/templates.css">
 </head><body>
 <script src="../../_engine/engine.js"></script>
+<script src="../../_engine/vfx.js"></script>
 <script src="template.js"></script>
 <script>HR.start();</script>
 </body></html>

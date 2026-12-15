@@ -25,6 +25,9 @@ Image paths are relative to the library root (`assets/…`), or an absolute path
 | 16 | `source-panel` | 14_Source_Panels | 12 s | Show a manga panel / anime frame as evidence | image, series, chapter, page, crop{x,y,w,h %}, pullBack, marks[≤5]{at,x,y,w,h (% of image),label,text,zoom}, status(canon) |
 | 17–22 | `thumb-hero` `thumb-compare` `thumb-collage` `thumb-board` `thumb-diagram` `thumb-text` | 15_Thumbnails | 2 s (still) | YouTube thumbnails (render with `--thumb`) | text (2–4 words, `*accent*`), tag, image(s) / nameA·nameB·vs / nodes[]{label,hl} |
 
+## VFX on any template
+Every template accepts `vfxPreset` and `vfx[]` (off by default) — see `VFX.md`. Example: `"vfxPreset": "impact"` adds a burst, shockwave and speed lines at 30 % of the clip.
+
 ## Claim labels — Canon · Interpretation · Opinion · Theory
 Every template (except the two that draw their own) accepts three optional keys, also shown in the gallery form:
 `"status": "canon" | "interpretation" | "opinion" | "theory"` (default: none = the template looks as before), `"statusLabel": "…"` (custom text, e.g. Hinglish), `"statusPos": "tr" | "tl" | "br" | "bl"`.

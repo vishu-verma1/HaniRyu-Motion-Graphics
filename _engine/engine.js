@@ -3,7 +3,7 @@
  * currentTime is driven by HR.seek(t) — so previews play in real time and renders are frame-exact.
  */
 (function () {
-  const HR = (window.HR = { W: 1920, H: 1080, FPS: 60, portrait: false, anims: [], loading: [], t: 0, duration: 8, tpl: null, C: {}, cues: [] });
+  const HR = (window.HR = { W: 1920, H: 1080, FPS: 60, portrait: false, anims: [], loading: [], t: 0, duration: 8, tpl: null, C: {}, cues: [], seekHooks: [], hosts: {} });
   const params = new URLSearchParams(location.search);
   HR.mode = params.get('render') ? 'render' : params.get('embed') ? 'embed' : 'view';
   const scriptSrc = document.currentScript.src;
@@ -259,6 +259,15 @@
   };
   C.badge = (kind, o = {}) => { const d = HR.EPISTEMIC[kind]; return d ? C.tag(o.label || d.label, `${d.cls} badge k-${kind}`, C.icon(d.icon)) : null; };
   /* shared form fields every template gets in the gallery (templates may opt out with noStatus, or draw their own badge with ownStatus) */
+  HR.vfxFields = [
+    { key: 'vfxPreset', label: 'VFX preset (optional)', type: 'select', options: ['none', 'ember-drift', 'dust-motes', 'impact', 'power-surge', 'mystery', 'slash-reveal'] },
+    { key: 'vfx', label: 'VFX effects (x/y/x2/y2 = % of the frame, sizes = % of width)', type: 'list', max: 8, item: [
+      { key: 'type', label: 'Effect', type: 'select', options: ['embers', 'dust', 'lightLeak', 'glow', 'burst', 'shockwave', 'slash', 'speedlines', 'arc'] },
+      { key: 'at', label: 'At (s)', type: 'number', step: 0.1 }, { key: 'dur', label: 'Length (s, blank = auto)', type: 'number', step: 0.1 },
+      { key: 'x', label: 'X %', type: 'number' }, { key: 'y', label: 'Y %', type: 'number' }, { key: 'x2', label: 'End X % (slash / arc)', type: 'number' }, { key: 'y2', label: 'End Y % (slash / arc)', type: 'number' },
+      { key: 'r', label: 'Size % (glow / shockwave)', type: 'number' }, { key: 'power', label: 'Power (1 = normal)', type: 'number', step: 0.1 },
+      { key: 'color', label: 'Colour', type: 'select', options: ['default', 'accent', 'accent2', 'text'] }] },
+  ];
   HR.sharedFields = [
     { key: 'status', label: 'Claim label (Canon · Interpretation · Opinion · Theory)', type: 'select', options: ['none', 'canon', 'interpretation', 'opinion', 'theory'] },
     { key: 'statusLabel', label: 'Claim label text (optional, e.g. Hinglish)', type: 'text' },
@@ -283,7 +292,7 @@
   const stage = () => document.getElementById('stage');
   let playing = false, raf = 0, tStart = 0, tOffset = 0, loop = true;
 
-  HR.seek = (t) => { HR.t = Math.max(0, t); const ms = HR.t * 1000; for (const a of HR.anims) a.currentTime = ms; };
+  HR.seek = (t) => { HR.t = Math.max(0, t); const ms = HR.t * 1000; for (const a of HR.anims) a.currentTime = ms; for (const f of HR.seekHooks) f(HR.t); }; // seekHooks: canvas layers (HR.vfx) that redraw as a pure function of t
   window.__seek = (t) => { HR.seek(t); return HR.t; };
 
   async function build(override) {
@@ -300,12 +309,13 @@
       await Promise.all([`900 40px ${fd}`, `700 40px ${fd}`, `italic 500 40px ${fd}`, `400 30px ${fb}`, `600 20px ${fb}`, `500 20px ${fb}`].map((f) => document.fonts.load(f, 'AaHani आ अनिमे ।')));
       await document.fonts.ready;
     } catch (e) {}
-    HR.anims.forEach((a) => a.cancel()); HR.anims = []; HR.loading = []; HR.cues = [];
+    HR.anims.forEach((a) => a.cancel()); HR.anims = []; HR.loading = []; HR.cues = []; HR.seekHooks = []; if (HR.vfx) HR.vfx.reset();
     st.replaceChildren();
     HR.duration = cfg.duration || T.duration;
     if (cfg.transparent != null) st.classList.toggle('transparent', !!cfg.transparent);
     const bg = h('div', 'hr-bg'), content = h('div', 'hr-content');
     st.append(bg, content);
+    HR.hosts = { bg, content };
     let root = content;
     if (HR.portrait && T.portrait !== 'native') { // template is laid out for 16:9: fit it by width inside the tall frame
       const k = HR.W / 1920, top = cfg.portraitAlign === 'top' ? 0 : (HR.H - 1080 * k) / 2;
@@ -313,6 +323,7 @@
     }
     if (!T.ownBackground) HR.background(bg, cfg, T.background ? T.background(cfg) : {});
     await T.build({ cfg, root, bg, dur: HR.duration, HR }); // build may be async (e.g. waits for an image's size)
+    if (!T.noVfx && HR.vfx && (cfg.vfx || cfg.vfxPreset)) HR.vfx.apply(cfg); // optional VFX layer (off unless the config asks for it)
     const kind = cfg.status;
     if (!T.ownStatus && !T.noStatus && kind && HR.EPISTEMIC[kind]) { // shared claim badge (see HR.EPISTEMIC)
       const b = C.badge(kind, { label: cfg.statusLabel }); b.classList.add('status-badge', 'pos-' + (cfg.statusPos || 'tr')); content.append(b); HR.pop(b, 0.6, 0.6);
@@ -361,7 +372,7 @@
     fit();
     await build();
     const T = HR.tpl;
-    post({ type: 'hr:ready', meta: { id: T.id, name: T.name, category: T.category, description: T.description, duration: T.duration, portrait: T.portrait || 'fit', defaults: T.defaults, fields: T.noStatus || T.ownStatus ? T.fields : [...T.fields.filter((f) => !HR.sharedFields.some((x) => x.key === f.key)), ...HR.sharedFields], theme: HR.THEME } });
+    post({ type: 'hr:ready', meta: { id: T.id, name: T.name, category: T.category, description: T.description, duration: T.duration, portrait: T.portrait || 'fit', defaults: T.defaults, fields: (() => { const extra = [...(T.noVfx ? [] : HR.vfxFields), ...(T.noStatus || T.ownStatus ? [] : HR.sharedFields)]; return [...T.fields.filter((f) => !extra.some((x) => x.key === f.key)), ...extra]; })(), theme: HR.THEME } });
     window.__ready = true;
     if (HR.mode === 'view' || (HR.mode === 'embed' && params.get('autoplay') !== '0')) HR.play(0);
   };

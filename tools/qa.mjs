@@ -6,15 +6,17 @@
      (default mode also checks the sound cue list; --cues prints it)
      safe      – 9:16 with default text: every text element must sit inside the vertical safe area (SAFE in lib.mjs) at 3 moments
      thumbnails (category "Thumbnail") run default+theme only, plus: ≤5 words per main text, no text under 30px, main text ≥64px, nothing in YouTube's duration-badge corner
+     vfx       – every VFX effect switched on: no errors, something is drawn, and seeking away and back redraws IDENTICAL pixels (determinism)
      theme     – wild theme colours; fails if any brand colour (red/gold/warm white/muted) is still painted anywhere
    node tools/qa.mjs [--shots] [--cues] [--only id] [--modes default,stress]   (--shots writes stills to exports/previews/qa/) */
 import fs from 'node:fs'; import path from 'node:path';
 import { ROOT, loadManifest, templateUrl, launchBrowser, makeOpt, sizeFor, SAFE } from './lib.mjs';
 const args = process.argv.slice(2), opt = makeOpt(args), shots = !!opt('shots', false), only = opt('only', null);
-const MODES = String(opt('modes', 'default,stress,portrait,safe,theme')).split(',');
+const MODES = String(opt('modes', 'default,stress,portrait,safe,theme,vfx')).split(',');
 const EXTRA = ' — यह एक बहुत लंबा हिंदी वाक्य है जो overflow test करने के लिए जोड़ा गया है';
 const SKIP = /^(id|from|to|highlight|focusNode|type|color|side|style|confidence|image|sceneImage|slotImage|backgroundImage|imagePosition|focusPoint|number|date|tag|source|sceneRef|label|kicker|handle|stamp|badge|aspect|theme)$/;
 const stress = (o, k = '') => Array.isArray(o) ? o.map((x) => stress(x, k)) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([kk, v]) => [kk, stress(v, kk)])) : typeof o === 'string' && o.length > 12 && !SKIP.test(k) ? o + EXTRA : o;
+const VFX_ALL = ['embers', 'dust', 'lightLeak', 'glow', 'burst', 'shockwave', 'slash', 'speedlines', 'arc'].map((type) => ({ type, at: 1, dur: 999, power: 1 }));
 const WILD = { bg: '#100a22', accent: '#00e676', accent2: '#2979ff', text: '#ffff8d', muted: '#ff80ab' };
 
 const browser = await launchBrowser();
@@ -25,11 +27,21 @@ for (const m of loadManifest().filter((x) => !only || x.id === only)) for (const
   const portrait = mode === 'portrait' || mode === 'safe', size = sizeFor(portrait ? '9:16' : '16:9');
   const page = await browser.newPage(); await page.setViewport(size); const errs = [];
   page.on('pageerror', (e) => errs.push(e.message)); page.on('console', (x) => x.type() === 'error' && errs.push(x.text()));
-  const pre = mode === 'theme' ? { theme: WILD } : portrait ? { aspect: '9:16' } : {};
+  const pre = mode === 'theme' ? { theme: WILD } : mode === 'vfx' ? { vfx: VFX_ALL } : portrait ? { aspect: '9:16' } : {};
   await page.evaluateOnNewDocument((o) => { window.HR_OVERRIDE = o; }, pre);
   await page.goto(templateUrl(m, 'render=1')); await page.waitForFunction('window.__ready===true');
   if (mode === 'stress' || mode === 'portrait') { const d = await page.evaluate('JSON.parse(JSON.stringify(HR.tpl.defaults))'); await page.evaluate((c) => HR.rebuild(c), { ...stress(d), ...pre }); }
-  const dur = await page.evaluate('HR.duration'); await page.evaluate((t) => __seek(t), dur * 0.8);
+  const dur = await page.evaluate('HR.duration');
+  if (mode === 'vfx') { // determinism: the canvases must be a pure function of t — same t ⇒ same pixels no matter what was drawn before
+    const snap = (t) => page.evaluate((t) => { __seek(t); return [...document.querySelectorAll('.vfx-canvas')].map((c) => c.toDataURL()).join('|'); }, t), T = Math.min(1.2, dur * 0.6);
+    const A = await snap(T); await snap(0.1); await snap(Math.max(T + 0.3, dur - 0.2)); const B = await snap(T);
+    const out = []; if (A !== B) out.push('vfx not deterministic: same t drew different pixels after seeking away and back');
+    const nonblank = await page.evaluate(() => [...document.querySelectorAll('.vfx-canvas')].some((c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 4 * 97) if (d[i]) return true; return false; }));
+    if (!nonblank) out.push('vfx drew nothing');
+    if (!(await page.evaluate("document.querySelectorAll('.vfx-canvas').length")) ) out.push('no vfx canvas created');
+    console.log(`${(errs.length || out.length ? 'ISSUES' : 'ok').padEnd(6)} ${m.id.padEnd(20)} ${mode}`, errs.length ? '\n   errors: ' + errs.join(' | ') : '', out.length ? '\n   ' + out.join('\n   ') : ''); if (errs.length || out.length) bad++; await page.close(); continue;
+  }
+  await page.evaluate((t) => __seek(t), dur * 0.8);
   const out = mode === 'safe' ? [] : await page.evaluate((mode, W, H) => { const res = [];
     if (mode !== 'theme') document.querySelectorAll('#stage *').forEach((e) => { if (e.closest('.hr-bg') || e.closest('svg')) return; const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()); if (!own) return;
       const r = e.getBoundingClientRect(); if (!r.width) return; const cs = getComputedStyle(e); if (e.closest('[data-deco]')) return; for (let a = e.parentElement; a && a.id !== 'stage'; a = a.parentElement) if (getComputedStyle(a).overflow !== 'visible') { const q = a.getBoundingClientRect(); if (r.right <= q.left || r.left >= q.right || r.bottom <= q.top || r.top >= q.bottom) return; } /* wholly clipped away by an overflow:hidden ancestor = not visible */ if (cs.webkitTextStrokeWidth !== '0px' && cs.color === 'rgba(0, 0, 0, 0)') return;

@@ -95,6 +95,9 @@ html.embed,html.render,body.embed,body.render{background:transparent}
 .logo .col{display:flex;flex-direction:column;gap:8px}
 .gold-em{color:var(--gold)}
 
+/* VFX canvases (HR.vfx): transparent, never intercept the mouse */
+.vfx-canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+
 /* ---------- 9:16 fit-mode wrapper & shared building blocks ---------- */
 .hr-design{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
 .fill{position:absolute;inset:0}
