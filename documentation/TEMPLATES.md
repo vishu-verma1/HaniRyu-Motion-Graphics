@@ -24,9 +24,18 @@ Image paths are relative to the library root (`assets/…`), or an absolute path
 | 15 | `end-screen` | 11_Text_And_Hook_Cards | 20 s | Last 20 s of the video | headline, subline, handle, clickAt, relatedLabel, relatedTitle, slotImage |
 | 16 | `source-panel` | 14_Source_Panels | 12 s | Show a manga panel / anime frame as evidence | image, series, chapter, page, crop{x,y,w,h %}, pullBack, blurFill, blurBackdrop, marks[≤5]{at,x,y,w,h (% of image),label,text,zoom}, status(canon) |
 | 17–22 | `thumb-hero` `thumb-compare` `thumb-collage` `thumb-board` `thumb-diagram` `thumb-text` | 15_Thumbnails | 2 s (still) | YouTube thumbnails (render with `--thumb`) | text (2–4 words, `*accent*`), tag, image(s) / nameA·nameB·vs / nodes[]{label,hl} |
+| 23 | `manga-montage` | 16_Manga_Style | 6 s | A time-skip / "everything at once" beat | images[≤14]{image}, step, mono, flash[]{text,at}, endBlack |
+| 24 | `ink-bridge` | 16_Manga_Style | 4.4 s | Bridge between sections (picture → silhouette → black) | image, mode(out/in), focus, invert |
+| 25 | `black-beat` | 16_Manga_Style | 2 s | A breath of black after a loud beat | text (optional), sound(none/heartbeat/drone/thump) |
+| 26 | `kinetic-text` | 16_Manga_Style | 7 s | Narration-synced text in four moods | lines[≤6]{text,style(calm/whisper/glow/threat),at,until}, stack |
+| 27 | `hanging-sign` | 16_Manga_Style | 5 s | A word carried in on a swinging sign | text (`*red*`), sub, width |
+| 28 | `frame-zoom` | 16_Manga_Style | 4.2 s | Transition: framed picture → next → fills the screen | image, next |
+| 29 | `cutout-stage` | 16_Manga_Style | 7 s | A PNG cutout character talks in manga bubbles | backgroundImage, cutout, cutX, cutH, from, card, bubbles[≤5]{text,at,until,tail,shout} |
+
+The 16_Manga_Style family is described in `MANGA_STYLE.md` (devices, rhythm rules, sound language, cutouts). Helper `HR.manga.bubble` and `tools/sticker.mjs` are documented there.
 
 ## Extra sound cues on any template
-`"sfx": [{ "kind": "heartbeat", "at": 6.2 }]` — place any of the 13 cue kinds (see `SOUND.md`) at a time. Also in the gallery form.
+`"sfx": [{ "kind": "heartbeat", "at": 6.2 }]` — place any of the 18 cue kinds (see `SOUND.md`) at a time. Also in the gallery form.
 
 ## VFX on any template
 Every template accepts `vfxPreset` and `vfx[]` (off by default) — see `VFX.md`. Example: `"vfxPreset": "impact"` adds a burst, shockwave and speed lines at 30 % of the clip.

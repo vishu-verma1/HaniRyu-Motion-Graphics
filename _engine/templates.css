@@ -368,3 +368,49 @@
 #stage .th-center .th-text{text-align:center}
 #stage .th-dimbg{filter:blur(3px) brightness(.5) saturate(.9)}
 #stage .th-dimscrim{background:radial-gradient(ellipse 80% 70% at 50% 50%,transparent,color-mix(in srgb,var(--bg) 70%,transparent))}
+
+/* ---------- Manga style (16_Manga_Style) — all colours from the theme variables ---------- */
+#stage .mg-bubble{position:absolute;pointer-events:none}
+#stage .mg-bubble-bg{position:absolute;left:0;top:-60px;overflow:visible}
+#stage .mg-bb-shape{fill:var(--text);stroke:var(--bg);stroke-width:6;stroke-linejoin:round}
+#stage .mg-bb-shape.tail{stroke-width:6}
+#stage .mg-bb-seam{stroke:var(--text);stroke-width:9;fill:none}
+#stage .mg-bubble-t{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:12% 11%;font-family:var(--font-display);font-weight:800;line-height:1.18;color:var(--bg)}
+#stage .mg-bubble-t .em{color:var(--red)}
+#stage .mg-bubble.shout .mg-bubble-t{font-weight:900;letter-spacing:.01em}
+/* montage */
+#stage .mg-panel{position:absolute;overflow:hidden;border:6px solid var(--text);background:var(--bg)}
+#stage .mg-pimg{position:absolute;inset:-2px;background-size:cover;background-position:center}
+#stage .mg-mono{filter:grayscale(1) contrast(1.3)}
+#stage .mg-flash{position:absolute;font-family:var(--font-display);font-weight:900;color:var(--text);text-shadow:0 6px 0 var(--bg),0 0 40px color-mix(in srgb,var(--text) 40%,transparent);letter-spacing:.02em}
+/* ink bridge */
+#stage .mg-ink-layer{position:absolute;inset:0;background-size:cover;background-position:center;will-change:transform,filter}
+#stage .mg-black{position:absolute;inset:0;background:var(--bg)}
+/* kinetic text */
+#stage .mg-kt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:0 140px}
+#stage .mg-kl{max-width:1640px;font-family:var(--font-display)}
+#stage .mg-kl.calm{font-weight:800;font-size:76px;line-height:1.12;letter-spacing:.03em;text-transform:uppercase;text-shadow:0 0 26px color-mix(in srgb,var(--text) 50%,transparent)}
+#stage .mg-kl.calm .em{color:var(--gold)}
+#stage .mg-kl.whisper{font-family:var(--font-body);font-weight:600;font-size:30px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+#stage .mg-kl.glow{font-weight:900;font-size:118px;line-height:1.04;letter-spacing:.02em;text-transform:uppercase;color:var(--gold);text-shadow:0 0 30px color-mix(in srgb,var(--gold) 80%,transparent),0 0 90px color-mix(in srgb,var(--gold) 45%,transparent)}
+#stage .mg-kl.threat{font-weight:900;font-size:128px;line-height:1.1;text-transform:uppercase;color:var(--red);text-shadow:0 5px 0 var(--bg),0 0 34px color-mix(in srgb,var(--red) 85%,transparent),0 0 90px color-mix(in srgb,var(--red) 40%,transparent);white-space:nowrap}
+#stage .mg-kl.threat .lt{display:inline-block;will-change:transform}
+/* hanging sign */
+#stage .mg-hs{position:absolute;inset:0}
+#stage .mg-rope{stroke:color-mix(in srgb,var(--text) 70%,transparent);stroke-width:4}
+#stage .mg-sign{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:44px 56px;border-radius:28px;background:var(--text);color:var(--bg);border:6px solid var(--bg);outline:5px solid var(--text);box-shadow:0 30px 70px rgba(0,0,0,.55)}
+#stage .mg-sign .mg-sg{font-family:var(--font-display);font-weight:900;font-size:92px;line-height:1.08;color:var(--bg)}
+#stage .mg-sign .mg-sg .em{color:var(--red)}
+#stage .mg-sign .mg-ss{font-family:var(--font-body);font-weight:600;font-size:30px;letter-spacing:.14em;text-transform:uppercase;color:color-mix(in srgb,var(--bg) 70%,var(--text))}
+/* frame zoom */
+#stage .mg-fz{position:absolute;left:370px;top:208px;width:1180px;height:664px;border-radius:34px;overflow:hidden;border:10px solid var(--text);background:var(--bg);box-shadow:0 40px 90px rgba(0,0,0,.6)}
+#stage .mg-fz .mg-fzi{position:absolute;inset:0;background-size:cover;background-position:center}
+/* cutout stage */
+#stage .mg-cut{position:absolute;bottom:0;transform-origin:50% 100%}
+#stage .mg-cut img{display:block;height:100%;width:auto}
+#stage .mg-card{position:absolute;overflow:hidden;border:8px solid var(--text);background:var(--bg);box-shadow:0 26px 60px rgba(0,0,0,.55)}
+#stage .mg-card>div{position:absolute;inset:0;background-size:cover;background-position:center}
+#stage .mg-bd{position:absolute;inset:0;overflow:hidden}
+#stage .mg-bgimg{position:absolute;inset:0;background-size:cover;background-position:center}
+#stage .mg-dim{position:absolute;inset:0;background:var(--bg)}
+#stage .mg-vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.55) 100%)}

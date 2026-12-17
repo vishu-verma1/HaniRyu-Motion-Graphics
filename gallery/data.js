@@ -387,5 +387,55 @@ window.HR_SOUNDS = {
   "pool": [
    "drone_dark.wav"
   ]
+ },
+ "swipe": {
+  "file": "swipe_fast.wav",
+  "gain": 0.5,
+  "pitchVariation": 0.04,
+  "pan": 0.2,
+  "use": "frame / card swipes, quick scene hand-offs",
+  "pool": [
+   "swipe_fast.wav"
+  ]
+ },
+ "flip": {
+  "file": "flip_burst.wav",
+  "gain": 0.5,
+  "pitchVariation": 0.03,
+  "pan": 0.1,
+  "use": "start of a rapid manga / image montage",
+  "pool": [
+   "flip_burst.wav"
+  ]
+ },
+ "pop": {
+  "file": "pop_soft.wav",
+  "gain": 0.5,
+  "pitchVariation": 0.08,
+  "pan": 0.2,
+  "use": "speech bubbles appearing",
+  "pool": [
+   "pop_soft.wav"
+  ]
+ },
+ "thump": {
+  "file": "thump_fall.wav",
+  "gain": 0.8,
+  "pitchVariation": 0,
+  "pan": 0,
+  "use": "a figure falling or landing, heavy landings",
+  "pool": [
+   "thump_fall.wav"
+  ]
+ },
+ "stinger": {
+  "file": "stinger_dark.wav",
+  "gain": 0.55,
+  "pitchVariation": 0,
+  "pan": 0,
+  "use": "jump-scare / threat reveals (use rarely)",
+  "pool": [
+   "stinger_dark.wav"
+  ]
  }
 };

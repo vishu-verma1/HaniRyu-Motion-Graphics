@@ -32,6 +32,11 @@ Defaults live in `settings.json` → `sound`.
 | `stamp` | slam | verdicts, "confirmed" / "not canon" stamps | 1 |
 | `page` | paper turn | manga pages, documents | 1 |
 | `drone` | dark ambient bed (8 s) | under mystery sections | 1 |
+| `swipe` | quick rising sweep | frame / card swipes, scene hand-offs | 1 |
+| `flip` | rapid page flutter | start of a manga montage | 1 |
+| `pop` | soft pop | speech bubbles | 1 |
+| `thump` | heavy thump + small bounce | a figure falling / landing | 1 |
+| `stinger` | dissonant falling hit | jump-scare / threat reveal (rare) | 1 |
 
 A kind with several variants picks one per cue (seeded, so a render is repeatable) and never plays the same file twice in a row, so a long video doesn't machine-gun one sample. Balance between kinds is the `gain` in `sounds.json` (every file is levelled to −3 dBFS, so loudness comes from `gain`, not from the file).
 

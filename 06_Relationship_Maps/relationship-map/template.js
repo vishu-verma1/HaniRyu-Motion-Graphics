@@ -69,6 +69,7 @@ HR.template({
       S.append(p);
       const T = Math.max(eTimes[i], nodeAt[e.from] + 0.5, nodeAt[e.to] + 0.5);
       if (ty === 'unknown') HR.fadeIn(p, T, 0.9); else HR.draw(p, T, 0.9);
+      if (ty === 'unknown') HR.cue('tick', T, 0.4); else { HR.cue('swipe', T, 0.4); if (e.arrow) HR.cue('pop', T + 0.85, 0.45); } // line draws → swipe, arrowhead lands → pop
       const pill = h('div', { class: 'rm-pill', style: { left: (x1 + x2) / 2 + 'px', top: (y1 + y2) / 2 + 'px' } }, h('div', { class: 'micro rm-pillin ' + ty, text: (ty === 'unknown' ? '? ' : '') + (e.label || '') }));
       if (e.label) { root.append(pill); HR.fadeIn(pill, T + 0.5, 0.6); }
       edgeEls.push({ e, p, pill, i, T });

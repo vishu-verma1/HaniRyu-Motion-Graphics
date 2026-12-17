@@ -121,11 +121,11 @@
 
   /* ---------- sound cues ----------
    * Templates (and the helpers below) register WHERE a sound belongs: HR.cue(kind, atSeconds, gain).
-   * kinds: tick whoosh chime impact riser slash zap boom sparkle heartbeat stamp page drone  (files + base gains live in 13_Sound_Effects/sounds.json).
+   * kinds: tick whoosh chime impact riser slash zap boom sparkle heartbeat stamp page drone swipe flip pop thump stinger  (files + base gains live in 13_Sound_Effects/sounds.json).
    * tools/render.mjs reads the final list with window.__cues(), mixes a track and muxes it into the video. */
   HR.cue = (kind, at, gain = 1) => { if (Number.isFinite(at)) HR.cues.push({ kind, at: Math.max(0, +at.toFixed(3)), gain }); };
-  const MIN_GAP = { tick: 0.3, whoosh: 0.6, chime: 1.0, impact: 0.5, riser: 2.0, slash: 0.5, zap: 0.3, boom: 1.5, sparkle: 0.5, heartbeat: 1.0, stamp: 0.6, page: 0.6, drone: 8 };
-  HR.SFX_KINDS = ['tick', 'whoosh', 'chime', 'impact', 'riser', 'slash', 'zap', 'boom', 'sparkle', 'heartbeat', 'stamp', 'page', 'drone'];
+  const MIN_GAP = { tick: 0.3, whoosh: 0.6, chime: 1.0, impact: 0.5, riser: 2.0, slash: 0.5, zap: 0.3, boom: 1.5, sparkle: 0.5, heartbeat: 1.0, stamp: 0.6, page: 0.6, drone: 8, swipe: 0.4, flip: 1.0, pop: 0.2, thump: 1.0, stinger: 2.0 };
+  HR.SFX_KINDS = ['tick', 'whoosh', 'chime', 'impact', 'riser', 'slash', 'zap', 'boom', 'sparkle', 'heartbeat', 'stamp', 'page', 'drone', 'swipe', 'flip', 'pop', 'thump', 'stinger'];
   /* thinning: per kind keep cues at least MIN_GAP apart (the louder one wins), drop anything outside the clip */
   HR.soundCues = () => {
     const out = [], last = {};
@@ -276,7 +276,7 @@
       { key: 'color', label: 'Colour', type: 'select', options: ['default', 'accent', 'accent2', 'text'] }] },
   ];
   HR.sfxFields = [{ key: 'sfx', label: 'Extra sound cues (kind at a time; see 13_Sound_Effects/sounds.json)', type: 'list', max: 12, item: [
-    { key: 'kind', label: 'Sound', type: 'select', options: ['tick', 'whoosh', 'chime', 'impact', 'riser', 'slash', 'zap', 'boom', 'sparkle', 'heartbeat', 'stamp', 'page', 'drone'] },
+    { key: 'kind', label: 'Sound', type: 'select', options: ['tick', 'whoosh', 'chime', 'impact', 'riser', 'slash', 'zap', 'boom', 'sparkle', 'heartbeat', 'stamp', 'page', 'drone', 'swipe', 'flip', 'pop', 'thump', 'stinger'] },
     { key: 'at', label: 'At (s)', type: 'number', step: 0.1 }, { key: 'gain', label: 'Gain (1 = normal)', type: 'number', step: 0.1 }] }];
   HR.sharedFields = [
     { key: 'status', label: 'Claim label (Canon · Interpretation · Opinion · Theory)', type: 'select', options: ['none', 'canon', 'interpretation', 'opinion', 'theory'] },
@@ -295,6 +295,68 @@
     const d = h('div', { class: 'avatar', style: { width: size + 'px', height: size + 'px', borderColor: ring || '' } });
     d.append(HR.img(src || 'assets/placeholders/portrait.svg', 'cover-img'));
     return d;
+  };
+
+  /* ---------- manga-style helpers (documentation/MANGA_STYLE.md) ----------
+   * HR.manga.bubble(parent, text, {x, y, w, h, at, until, tail:'bl'|'br'|'tl'|'tr', shout, size})
+   *   manga speech bubble that pops in (≤3 % overshoot). x/y = top-left in frame px. shout = spiky bubble that shakes once.
+   * HR.manga.shake(el, at, dur, amp)  deterministic one-shot shake (impact / shout). */
+  HR.manga = {};
+  HR.manga.shake = (el, at, dur = 0.32, amp = 9) => A(el, [0, 1, 2, 3, 4, 5, 6].map((i) => ({ transform: i === 6 ? 'none' : `translate(${(i % 2 ? -1 : 1) * amp * (1 - i / 6)}px,${(i % 3 - 1) * amp * 0.4 * (1 - i / 6)}px)`, offset: i / 6 })), { at, dur, ease: E.lin, fill: 'none' });
+  /* picture backdrop for manga-style scenes (never plain black): cfg.backgroundImage, cfg.backgroundDim (0–1, default .55),
+     cfg.blurBackdrop (default true = blurred copy; false = use the picture as given, e.g. one you pre-blurred with ffmpeg) */
+  HR.manga.backdrop = (root, cfg, o = {}) => {
+    if (!cfg.backgroundImage) return null;
+    const wrap = h('div', 'mg-bd'), dim = cfg.backgroundDim ?? o.dim ?? 0.55;
+    if (cfg.blurBackdrop === false) {
+      const im = h('div', 'mg-bgimg'); HR.bgImage(im, cfg.backgroundImage); wrap.append(im); HR.drift(im, { s: 1.02 }, { s: 1.09 });
+      wrap.append(h('div', { class: 'mg-dim', style: { opacity: dim } }));
+    } else {
+      const bf = h('div', 'blur-fill'); HR.bgImage(bf, cfg.backgroundImage); bf.style.setProperty('--bf-blur', (cfg.backdropBlur ?? 42) + 'px'); bf.style.setProperty('--bf-dim', dim); wrap.append(bf);
+    }
+    wrap.append(h('div', 'mg-vig')); root.append(wrap); return wrap;
+  };
+  /* HR.manga.cutoutOverlay(parent, src, {at, until, x, h, dur, mark})
+   *   a character cutout (transparent PNG, ideally with sticker outline) slides UP from below the frame at the left as an add-on overlay;
+   *   the footage underneath keeps playing. x = left edge px, h = cutout height px (frame 1920×1080), mark = optional big glyph beside the head (e.g. '?').
+   *   it settles with a tiny float, then slides back down at `until` (default: 0.7 s before the end). */
+  HR.manga.cutoutOverlay = (parent, src, o = {}) => {
+    const at = o.at ?? 0.5, ht = o.h ?? 760, x = o.x ?? 70, dur = o.dur ?? 0.8, until = o.until;
+    const wrap = h('div', 'mg-ov'); Object.assign(wrap.style, { position: 'absolute', left: x + 'px', bottom: '0', height: ht + 'px' });
+    const im = HR.img(src); im.style.cssText = 'height:100%;width:auto;display:block;filter:drop-shadow(0 18px 34px rgba(0,0,0,.55))'; wrap.append(im);
+    let mk = null;
+    if (o.mark) { mk = h('div', { class: 'mg-ovmark', text: o.mark }); Object.assign(mk.style, { position: 'absolute', left: '62%', top: '2%', fontSize: Math.round(ht * 0.22) + 'px', fontWeight: 800, color: 'var(--accent)', textShadow: '0 6px 24px rgba(0,0,0,.6)', lineHeight: 1 }); wrap.append(mk); }
+    parent.append(wrap);
+    const end = until ?? (o.total ? o.total - 0.7 : null);
+    const fr = [{ transform: `translateY(${ht + 40}px)`, offset: 0 }, { transform: 'translateY(-14px)', offset: .7 }, { transform: 'translateY(0)', offset: 1 }];
+    A(wrap, fr, { at, dur, ease: E.out, fill: 'both' });
+    if (mk) A(mk, [{ opacity: 0, transform: 'scale(.4) rotate(-14deg)' }, { opacity: 1, transform: 'scale(1.04) rotate(6deg)' }, { opacity: 1, transform: 'scale(1) rotate(6deg)' }], { at: at + dur * 0.8, dur: 0.45, ease: E.out, fill: 'both' });
+    A(im, [{ transform: 'translateY(0)' }, { transform: 'translateY(-10px)' }], { at: at + dur, dur: Math.max(0.5, (end ?? at + dur + 3) - at - dur), ease: E.io, fill: 'both' });
+    HR.cue('swipe', at, 0.5); if (mk) HR.cue('pop', at + dur * 0.85, 0.5);
+    if (end != null) { A(wrap, [{ transform: 'translateY(0)' }, { transform: `translateY(${ht + 40}px)` }], { at: end, dur: 0.6, ease: E.in, fill: 'forwards' }); HR.cue('swipe', end, 0.35); }
+    return wrap;
+  };
+  HR.manga.bubble = (parent, text, o = {}) => {
+    const at = o.at ?? 0, w = o.w ?? 440, ht = o.h ?? 250, tail = o.tail || 'bl', shout = !!o.shout, pad = 60;
+    const el = h('div', { class: 'mg-bubble' + (shout ? ' shout' : ''), style: { left: (o.x ?? 120) + 'px', top: (o.y ?? 120) + 'px', width: w + 'px', height: ht + 'px', transformOrigin: (tail[1] === 'l' ? '22%' : '78%') + (tail[0] === 'b' ? ' 100%' : ' 0%') } });
+    const sv = HR.svg('svg', { class: 'mg-bubble-bg', width: w, height: ht + pad * 2, viewBox: `0 ${-pad} ${w} ${ht + pad * 2}` });
+    const cx = w / 2, cy = ht / 2, rx = w / 2 - 6, ry = ht / 2 - 6;
+    if (shout) { // spiky burst
+      const pts = []; for (let i = 0; i < 32; i++) { const a = (i / 32) * Math.PI * 2, k = i % 2 ? 0.8 : 1.04; pts.push(`${(cx + Math.cos(a) * rx * k).toFixed(1)},${(cy + Math.sin(a) * ry * k).toFixed(1)}`); }
+      sv.append(HR.svg('polygon', { points: pts.join(' '), class: 'mg-bb-shape' }));
+    } else {
+      const tx = tail[1] === 'l' ? 0.24 : 0.76, dir = tail[0] === 'b' ? 1 : -1, y0 = tail[0] === 'b' ? ht - 22 : 22, x0 = w * tx, tipx = w * (tail[1] === 'l' ? 0.1 : 0.9);
+      sv.append(HR.svg('ellipse', { cx, cy, rx, ry, class: 'mg-bb-shape' }), HR.svg('path', { d: `M${x0 - 34} ${y0} L${tipx} ${y0 + dir * 70} L${x0 + 30} ${y0 + dir * -4} Z`, class: 'mg-bb-shape tail' }));
+      sv.append(HR.svg('path', { d: `M${x0 - 33} ${y0 - dir * 1} L${x0 + 29} ${y0 + dir * -5}`, class: 'mg-bb-seam' }));
+    }
+    const len = HR.text(text).replace(/\*/g, '').length, size = o.size || (len > 48 ? 28 : len > 30 ? 33 : len > 16 ? 40 : 52);
+    const tx = h('div', { class: 'mg-bubble-t', style: { fontSize: size + 'px' } }), tin = h('div'); tx.append(tin); HR.words(tin, text, { at: at + 0.18, stagger: 0.05, dur: 0.4, mode: 'fade', em: 'em' });
+    el.append(sv, tx); parent.append(el);
+    HR.cue('pop', at, 0.6);
+    A(el, [{ opacity: 0, transform: 'scale(.55) rotate(-4deg)', offset: 0 }, { opacity: 1, transform: 'scale(1.03) rotate(0deg)', offset: 0.72 }, { opacity: 1, transform: 'none', offset: 1 }], { at, dur: 0.42 });
+    if (shout) HR.manga.shake(el, at + 0.4, 0.34, 8);
+    if (o.until) { HR.exit(el, o.until, 0.3); }
+    return el;
   };
 
   /* ---------- template registry & lifecycle ---------- */

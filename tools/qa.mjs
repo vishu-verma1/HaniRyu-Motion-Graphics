@@ -16,7 +16,7 @@ import { ROOT, loadManifest, templateUrl, launchBrowser, makeOpt, sizeFor, SAFE 
 const args = process.argv.slice(2), opt = makeOpt(args), shots = !!opt('shots', false), only = opt('only', null);
 const MODES = String(opt('modes', 'default,stress,portrait,safe,theme,vfx,sfx')).split(',');
 const EXTRA = ' — यह एक बहुत लंबा हिंदी वाक्य है जो overflow test करने के लिए जोड़ा गया है';
-const SKIP = /^(id|from|to|highlight|focusNode|type|color|side|style|confidence|image|sceneImage|slotImage|backgroundImage|imagePosition|focusPoint|number|date|tag|source|sceneRef|label|kicker|handle|stamp|badge|aspect|theme)$/;
+const SKIP = /^(id|from|to|highlight|focusNode|type|color|side|style|confidence|image|sceneImage|slotImage|backgroundImage|imagePosition|focusPoint|number|date|tag|source|sceneRef|label|kicker|handle|stamp|badge|aspect|theme|next|cutout|card|focus|mode|sound|tail|src)$/;
 const stress = (o, k = '') => Array.isArray(o) ? o.map((x) => stress(x, k)) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([kk, v]) => [kk, stress(v, kk)])) : typeof o === 'string' && o.length > 12 && !SKIP.test(k) ? o + EXTRA : o;
 const VFX_ALL = ['embers', 'dust', 'lightLeak', 'glow', 'burst', 'shockwave', 'slash', 'speedlines', 'arc'].map((type) => ({ type, at: 1, dur: 999, power: 1 }));
 const WILD = { bg: '#100a22', accent: '#00e676', accent2: '#2979ff', text: '#ffff8d', muted: '#ff80ab' };

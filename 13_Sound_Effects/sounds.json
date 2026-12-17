@@ -117,5 +117,40 @@
   "pitchVariation": 0.0,
   "pan": 0.0,
   "use": "dark ambient bed under mystery sections (8 s)"
+ },
+ "swipe": {
+  "file": "swipe_fast.wav",
+  "gain": 0.5,
+  "pitchVariation": 0.04,
+  "pan": 0.2,
+  "use": "frame / card swipes, quick scene hand-offs"
+ },
+ "flip": {
+  "file": "flip_burst.wav",
+  "gain": 0.5,
+  "pitchVariation": 0.03,
+  "pan": 0.1,
+  "use": "start of a rapid manga / image montage"
+ },
+ "pop": {
+  "file": "pop_soft.wav",
+  "gain": 0.5,
+  "pitchVariation": 0.08,
+  "pan": 0.2,
+  "use": "speech bubbles appearing"
+ },
+ "thump": {
+  "file": "thump_fall.wav",
+  "gain": 0.8,
+  "pitchVariation": 0.0,
+  "pan": 0.0,
+  "use": "a figure falling or landing, heavy landings"
+ },
+ "stinger": {
+  "file": "stinger_dark.wav",
+  "gain": 0.55,
+  "pitchVariation": 0.0,
+  "pan": 0.0,
+  "use": "jump-scare / threat reveals (use rarely)"
  }
 }

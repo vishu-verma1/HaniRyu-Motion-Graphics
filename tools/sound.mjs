@@ -7,7 +7,7 @@
  *             node tools/sound.mjs --import file.mp3 --kind impact --license CC0 --source <url> --author <name>   (real effects, with a licence record)
  *             node tools/sound.mjs --check      (levels + licence records)      node tools/sound.mjs --credits   (description credits + licence list)
  *
- * A cue is { kind, at, gain }: kind ∈ the keys of 13_Sound_Effects/sounds.json (tick whoosh chime impact riser slash zap boom sparkle heartbeat stamp page drone),
+ * A cue is { kind, at, gain }: kind ∈ the keys of 13_Sound_Effects/sounds.json (tick whoosh chime impact riser slash zap boom sparkle heartbeat stamp page drone swipe flip pop thump stinger),
  * at = seconds from the start of the clip. Cues come from the templates themselves (window.__cues() in the engine),
  * so the sound is locked to the animation and re-flows when you change the duration or the text.
  * Mixing is deterministic: the same cues always produce the same file (variant choice and small pitch/pan variation are seeded). */

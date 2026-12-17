@@ -218,5 +218,75 @@
   "duration": 2,
   "use": "A short phrase is the thumbnail (quick facts, strong claims).",
   "portrait": "fit"
+ },
+ {
+  "n": 23,
+  "id": "manga-montage",
+  "folder": "16_Manga_Style",
+  "name": "Manga Montage",
+  "category": "Manga Style",
+  "duration": 6,
+  "use": "Rapid-fire ink panels from your pictures: a 'time-skip' / everything-at-once beat that ends on black.",
+  "portrait": "fit"
+ },
+ {
+  "n": 24,
+  "id": "ink-bridge",
+  "folder": "16_Manga_Style",
+  "name": "Ink Bridge",
+  "category": "Manga Style",
+  "duration": 4.4,
+  "use": "Bridge between sections: picture hardens into a silhouette, pushes in to ink, then black (or the reverse).",
+  "portrait": "fit"
+ },
+ {
+  "n": 25,
+  "id": "black-beat",
+  "folder": "16_Manga_Style",
+  "name": "Black Beat",
+  "category": "Manga Style",
+  "duration": 2,
+  "use": "A breath of black (optional small line) after a loud moment — the pacing tool of this style.",
+  "portrait": "fit"
+ },
+ {
+  "n": 26,
+  "id": "kinetic-text",
+  "folder": "16_Manga_Style",
+  "name": "Kinetic Text",
+  "category": "Manga Style",
+  "duration": 7,
+  "use": "Narration-synced lines on black in four moods: calm, whisper, glow, threat.",
+  "portrait": "fit"
+ },
+ {
+  "n": 27,
+  "id": "hanging-sign",
+  "folder": "16_Manga_Style",
+  "name": "Hanging Sign",
+  "category": "Manga Style",
+  "duration": 5,
+  "use": "Text on an object: a sign drops in on ropes and swings to rest.",
+  "portrait": "fit"
+ },
+ {
+  "n": 28,
+  "id": "frame-zoom",
+  "folder": "16_Manga_Style",
+  "name": "Frame Zoom",
+  "category": "Manga Style",
+  "duration": 4.2,
+  "use": "Transition: framed picture swipes to the next one, then pushes forward to fill the screen.",
+  "portrait": "fit"
+ },
+ {
+  "n": 29,
+  "id": "cutout-stage",
+  "folder": "16_Manga_Style",
+  "name": "Cutout Stage",
+  "category": "Manga Style",
+  "duration": 7,
+  "use": "A PNG cutout character rises onto a scene and talks in manga speech bubbles.",
+  "portrait": "fit"
  }
 ]
